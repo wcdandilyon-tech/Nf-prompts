@@ -17,11 +17,13 @@ It's a single file, `index.html`. Open it in any browser (phone or computer). Th
 | Option | What it does |
 | --- | --- |
 | **Content** | SFW, Spicy (lingerie, swimwear, suggestive), or NSFW (nude). You confirm 18+ the first time you pick Spicy or NSFW. |
+| **Detail** | **Simple**: short prompts with the basics. **Detailed** (default): adds makeup, face features, jewelry, shoes, gaze, background details, mood and color palette. **Max**: everything, including nails, composition, atmosphere and skin realism. |
 | **Style** | Photorealistic, cinematic, analog film, fashion editorial, anime, semi-realistic, fantasy art, 3D render, oil painting, comic. |
 | **Model type** | **SD / SDXL**: comma-separated tags. **Pony**: adds `score_9…` and `rating_…` tags. **Flux**: natural sentences. |
-| **Theme** | 16 themes (beach, fantasy, cyberpunk, gothic, office, gym, cozy home, glamour, pin-up, nature, sci-fi, streetwear, boudoir, noir, western, winter) so outfits and settings match. "Any theme" picks one, guessing from your idea if you typed one. |
+| **Theme** | **Any theme** picks one at random, or the one your idea matches. **Mix themes** takes the scene from one theme and the outfit from another. **No theme** uses plain studio backdrops and everyday clothes. You can also pick one of 22 themes: beach, fantasy, cyberpunk, gothic, office, gym, cozy home, glamour, pin-up, nature, sci-fi, streetwear, boudoir, noir, western, winter, steampunk, music festival, rock/punk, traditional Japan, European getaway, biker/garage. |
+| **Pose** | Any pose, or one type: standing, sitting, lying down, kneeling, walking & dancing, from behind, leaning & bending, crouching, close-up gestures. There are about 100 poses, with extra ones unlocked at Spicy and NSFW. |
 | **How many** | Makes 1–5 variations at once. |
-| **Fine-tune** | Lock any detail (age, hair, eyes, body, outfit, pose, setting, lighting…) while everything else stays random. |
+| **Fine-tune** | Lock any of 26 details while everything else stays random. They're grouped under Her look, Outfit, Pose & mood, and Scene & camera. |
 | **♥ Save** | Keeps prompts you like. They're stored in your browser only. |
 
 Each result also shows suggested starting settings (size, steps, CFG, sampler) for the model type you picked.
