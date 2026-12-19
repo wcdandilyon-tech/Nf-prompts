@@ -21,7 +21,7 @@ It's a single file, `index.html`. Open it in any browser (phone or computer). Th
 | **Style** | Photorealistic, cinematic, analog film, fashion editorial, anime, semi-realistic, fantasy art, 3D render, oil painting, comic. |
 | **Model type** | **SD / SDXL**: comma-separated tags. **Pony**: adds `score_9…` and `rating_…` tags. **Flux**: natural sentences. |
 | **Theme** | **Any theme** picks one at random, or the one your idea matches. **Mix themes** takes the scene from one theme and the outfit from another. **No theme** uses plain studio backdrops and everyday clothes. You can also pick one of 22 themes: beach, fantasy, cyberpunk, gothic, office, gym, cozy home, glamour, pin-up, nature, sci-fi, streetwear, boudoir, noir, western, winter, steampunk, music festival, rock/punk, traditional Japan, European getaway, biker/garage. |
-| **Pose** | Any pose, or one type: standing, sitting, lying down, kneeling, walking & dancing, from behind, leaning & bending, crouching, close-up gestures. There are about 100 poses, with extra ones unlocked at Spicy and NSFW. |
+| **Pose** | Any pose, or one type: standing, sitting, lying down, kneeling, walking & dancing, from behind, leaning & bending, crouching, close-up gestures. There are 91 poses, with extra ones unlocked at Spicy and NSFW. |
 | **How many** | Makes 1–5 variations at once. |
 | **Fine-tune** | Lock any of 26 details while everything else stays random. They're grouped under Her look, Outfit, Pose & mood, and Scene & camera. |
 | **♥ Save** | Keeps prompts you like. They're stored in your browser only. |
