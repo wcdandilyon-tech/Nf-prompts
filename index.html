@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NF Prompts — Female Prompt Generator for Tensor.Art</title>
+<meta name="theme-color" content="#0f0c18">
+<style>
+  :root{
+    --bg:#0f0c18; --panel:#1a1527; --panel2:#221b33; --line:#342a4b;
+    --text:#efeaf8; --muted:#a49bbb; --accent:#c86bff; --accent2:#ff6b9d;
+    --sfw:#3ecf8e; --spicy:#ffb347; --nsfw:#ff5d73; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--text); min-height:100vh;
+    background:radial-gradient(1100px 560px at 15% -10%,#2b1747 0,transparent 60%),
+               radial-gradient(900px 500px at 110% 10%,#3a1430 0,transparent 55%),var(--bg);
+    font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:22px 16px 70px}
+  a{color:var(--accent)}
+  header{margin:6px 0 4px}
+  .logo{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .logo span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:6px}
+  .sub{margin:4px 0 0;color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0}
+  .lbl{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+  .muted{color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+  textarea,select{
+    width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;font:inherit;outline:none;
+  }
+  textarea:focus,select:focus{border-color:var(--accent)}
+  #idea{font-size:17px;resize:vertical;min-height:54px}
+  select{appearance:none;-webkit-appearance:none;padding-right:30px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+  .chips{display:flex;gap:6px;margin:10px -16px 2px;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;white-space:nowrap;background:transparent;border:1px dashed var(--line);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+  .chip:hover{color:var(--text);border-color:var(--accent)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:var(--panel2);border:1px solid var(--line)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(135deg,#7b4dff,var(--accent));border:0;flex:1}
+  .btn.hot{background:linear-gradient(135deg,var(--accent2),#ff8f5a);border:0;flex:1}
+  .btn.ghost{background:transparent;color:var(--muted);font-weight:600;padding:8px 12px}
+  .btn.sm{padding:6px 10px;font-size:13px;border-radius:9px;font-weight:600}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:8px 4px;border-radius:8px;cursor:pointer}
+  .seg button.on[data-v=sfw]{background:var(--sfw);color:#06281a}
+  .seg button.on[data-v=spicy]{background:var(--spicy);color:#3a2300}
+  .seg button.on[data-v=nsfw]{background:var(--nsfw);color:#3a0009}
+  .toggles{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;color:var(--muted);font-size:14px}
+  .toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .toggles input{accent-color:var(--accent);width:16px;height:16px}
+  details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸ ";color:var(--muted)}
+  details[open] summary::before{content:"▾ "}
+  #fine{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+  .grid select.locked{border-color:var(--accent);background-color:#2c2142}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px}
+  .msg.err{background:#3a1220;border:1px solid #6b2236;color:#ffc2cd}
+  .msg.warn{background:#3a2a10;border:1px solid #6b4d1c;color:#ffe0b0}
+  .result{animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .tag.lv-sfw{color:var(--sfw)} .tag.lv-spicy{color:var(--spicy)} .tag.lv-nsfw{color:var(--nsfw)}
+  .phead{display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px}
+  .out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;resize:none;overflow:hidden}
+  .out.neg{color:#c9bfdc}
+  .tip{font-size:13px;color:var(--muted);margin-top:10px;padding:8px 10px;border-left:3px solid var(--accent);background:rgba(200,107,255,.06);border-radius:0 8px 8px 0}
+  .fav{border-top:1px solid var(--line);padding:10px 0}
+  .fav p{margin:4px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-word}
+  .fav .neg{color:var(--muted)}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+  footer{color:var(--muted);font-size:13px;margin-top:26px;line-height:1.6}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#2d2443;border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-weight:600;z-index:9}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">NF<span>Prompts</span></div>
+    <p class="sub">Female prompt generator for <a href="https://tensor.art" target="_blank" rel="noopener">Tensor.Art</a>. Type a simple idea, or let it pick everything at random.</p>
+  </header>
+
+  <section class="card">
+    <label for="idea" class="lbl">Your idea <span class="muted">(a few words is enough)</span></label>
+    <textarea id="idea" rows="2" placeholder="e.g. redhead at a beach bar at sunset"></textarea>
+    <div class="chips" id="chips"></div>
+    <div id="ideaMsg" class="msg" hidden></div>
+    <div class="actions">
+      <button id="btnIdea" class="btn primary">✨ Build from my idea</button>
+      <button id="btnRandom" class="btn hot">🎲 Random woman</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <span class="lbl">Content</span>
+        <div class="seg" id="level">
+          <button data-v="sfw">SFW</button><button data-v="spicy">Spicy</button><button data-v="nsfw">NSFW</button>
+        </div>
+      </div>
+      <div><label class="lbl" for="style">Style</label><select id="style"></select></div>
+      <div><label class="lbl" for="format">Model type</label><select id="format"></select></div>
+      <div><label class="lbl" for="theme">Theme</label><select id="theme"></select></div>
+      <div><label class="lbl" for="count">How many</label>
+        <select id="count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      </div>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="fill"> Fill in details I didn't mention</label>
+      <label><input type="checkbox" id="emphasize"> Emphasize my idea</label>
+      <label><input type="checkbox" id="quality"> Quality boosters</label>
+    </div>
+    <details id="fine">
+      <summary>🎛️ Fine-tune <span class="muted">(optional: lock any detail, the rest stays random)</span></summary>
+      <div class="grid" id="locks"></div>
+      <button class="btn ghost" id="resetLocks">↺ Reset all to random</button>
+    </details>
+  </section>
+
+  <section id="results"></section>
+
+  <section class="card">
+    <details id="favBox">
+      <summary>♥ Saved prompts (<span id="favCount">0</span>)</summary>
+      <div id="favList"></div>
+      <button class="btn ghost" id="clearFav">Clear all saved</button>
+    </details>
+  </section>
+
+  <footer>
+    <b>Adults only.</b> Every prompt describes a fictional adult woman (21+). Words that suggest a minor,
+    non-consent, or a real identifiable person are blocked, “girl” is rewritten as “woman”, and the negative
+    prompt always excludes childlike results. Saved prompts stay in this browser only.
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ===================== DATA ===================== */
+
+const LV = ["sfw", "spicy", "nsfw"];
+const RANDOM = "__random", NONE = "__none";
+
+const AGE_OPTS = [
+  { id: "20s", label: "20s (21–29)", min: 21, max: 29 },
+  { id: "30s", label: "30s", min: 30, max: 39 },
+  { id: "40s", label: "40s", min: 40, max: 49 },
+  { id: "50s", label: "50s+", min: 50, max: 62 },
+];
+const AGE_DEFAULT = { min: 21, max: 38 };
+
+const ETHNICITY = ["European", "Scandinavian", "Mediterranean", "Eastern European", "Irish", "Latina", "Brazilian",
+  "East Asian", "Japanese", "Korean", "Chinese", "Southeast Asian", "Filipina", "South Asian", "Indian",
+  "Middle Eastern", "Persian", "Black", "Afro-Caribbean", "mixed-race", "Polynesian", "Native American"];
+
+const HAIR_COLORS = ["blonde", "platinum blonde", "honey blonde", "strawberry blonde", "light brown", "chestnut brown",
+  "dark brown", "jet black", "auburn", "copper red", "fiery red", "silver", "pastel pink", "lavender",
+  "ombre blue", "black and red two-tone"];
+
+const HAIR_STYLES = ["long wavy {c} hair", "long straight {c} hair", "{c} hair in loose beach waves",
+  "a shoulder-length {c} bob", "{c} hair in a messy bun", "{c} hair in a sleek high ponytail", "a short {c} pixie cut",
+  "long {c} hair in a side braid", "voluminous curly {c} hair", "{c} hair with curtain bangs", "tousled {c} hair",
+  "{c} hair in an elegant updo", "long {c} hair flowing in the wind", "{c} box braids", "a natural {c} afro",
+  "wet slicked-back {c} hair"];
+
+const EYES = ["green eyes", "emerald green eyes", "blue eyes", "ice-blue eyes", "hazel eyes", "brown eyes",
+  "dark brown eyes", "honey-brown eyes", "gray eyes", "amber eyes"];
+
+const BODY = ["slender figure", "athletic, toned body", "curvy figure", "hourglass figure", "voluptuous figure",
+  "fit, toned physique", "soft, curvy body", "tall, long-legged figure", "plus-size curvy figure",
+  "thick thighs and wide hips", "lean, model-like figure"];
+
+const BUST = ["medium breasts", "large breasts", "full natural breasts", "perky breasts", "huge breasts"];
+
+const DETAILS = ["light freckles across her nose", "a small beauty mark above her lip", "sun-kissed skin",
+  "glowing, dewy skin", "delicate tattoos on her arm", "a floral sleeve tattoo", "a small nose piercing",
+  "full lips", "high cheekbones", "dimples", "natural makeup", "smoky eye makeup", "bold red lipstick",
+  "glossy lips", "long, dark eyelashes", "winged eyeliner"];
+
+const EXPR = {
+  sfw: ["a warm, genuine smile", "a confident gaze into the camera", "a playful smirk", "a dreamy, faraway look",
+    "a big joyful grin", "a calm, serene expression", "a fierce, determined look", "a soft, mysterious smile"],
+  spicy: ["a sultry gaze", "a flirty, playful look", "a seductive half-smile", "slightly parted lips and heavy-lidded eyes",
+    "a teasing smile"],
+  nsfw: ["a sensual, inviting gaze", "a smoldering stare", "a blissful, relaxed expression", "parted lips and a sultry look"],
+};
+
+const POSES = {
+  sfw: ["standing confidently with one hand on her hip", "walking toward the camera", "sitting cross-legged",
+    "leaning against a wall", "looking back over her shoulder", "running a hand through her hair",
+    "sitting with her legs crossed elegantly", "lying on her side propped up on one elbow",
+    "twirling, her clothes flowing with the motion", "standing with her arms crossed confidently",
+    "stretching her arms above her head", "kneeling gracefully", "sitting with her knees drawn up"],
+  spicy: ["arching her back", "lying on her stomach with her legs kicked up", "sitting with her legs crossed, showing her thighs",
+    "slipping a strap off her shoulder", "leaning forward toward the camera", "lying back with her arms above her head",
+    "posing with her hips tilted and back arched", "kneeling with her hands on her thighs"],
+  nsfw: ["reclining with one arm behind her head", "standing with her arms raised, stretching", "lying on her back",
+    "kneeling with her back arched", "sitting with her knees up, leaning back on her hands",
+    "lying on her side, showing the curve of her hips", "standing with her back turned, looking over her shoulder"],
+};
+
+const LIGHTING = ["soft natural light", "soft diffused light", "dramatic side lighting", "rim lighting",
+  "moody low-key lighting", "cinematic lighting", "high-contrast lighting", "volumetric light"];
+
+const FRAMING = ["close-up portrait", "head and shoulders portrait", "upper body shot", "waist-up shot",
+  "three-quarter body shot", "full body shot", "cowboy shot"];
+
+const ANGLES = ["eye-level shot", "slightly low angle", "high angle shot", "over-the-shoulder angle", "from the side", "dutch angle"];
+
+const LENSES = ["85mm lens, f/1.4, shallow depth of field, creamy bokeh", "50mm lens, f/1.8, soft background blur",
+  "35mm lens, environmental portrait", "shot on Canon EOS R5", "shot on Sony A7R IV, 85mm",
+  "medium format Hasselblad photo", "shot on Fujifilm, natural film tones"];
+
+const THEMES = [
+  { id: "beach", name: "Beach & Summer",
+    kw: ["beach", "ocean", "sea", "tropical", "island", "surf", "summer", "bikini", "sand", "palm", "yacht", "lagoon", "swimsuit"],
+    settings: ["on a sunny tropical beach with turquoise water", "by a luxury infinity pool overlooking the ocean",
+      "on the deck of a yacht on the open sea", "in shallow crystal-clear water at a lagoon", "at a beach bar with palm trees",
+      "on white sand dunes at sunset"],
+    lighting: ["golden hour sunlight", "bright midday sun with sparkling water", "warm sunset glow", "backlit by the setting sun with lens flare"],
+    outfits: {
+      sfw: ["wearing a flowy white sundress", "wearing a floral sarong and a straw hat", "wearing denim shorts and a cropped linen top",
+        "wearing a one-piece swimsuit", "wearing an open linen shirt over a swimsuit"],
+      spicy: ["wearing a tiny string bikini", "wearing a wet white t-shirt over a bikini", "wearing a high-cut one-piece swimsuit",
+        "wearing a sheer cover-up over a bikini", "wearing a micro bikini"],
+      nsfw: ["topless, wearing only bikini bottoms", "completely nude, wet skin glistening", "nude except for a sheer sarong around her hips",
+        "nude, skinny dipping"],
+    },
+    acc: ["oversized sunglasses", "a straw sun hat", "a shell necklace", "gold anklets", "a hibiscus flower in her hair"] },
+
+  { id: "fantasy", name: "Fantasy",
+    kw: ["fantasy", "elf", "elven", "sorceress", "warrior", "knight", "princess", "queen", "castle", "dragon", "medieval",
+      "magic", "enchanted", "dryad", "valkyrie", "tavern", "throne", "mage", "ranger", "priestess"],
+    chars: ["elf with long pointed ears", "sorceress", "warrior princess", "valkyrie", "dryad with leaves woven into her hair",
+      "elven ranger", "high priestess"],
+    settings: ["in an enchanted forest with glowing mushrooms", "in a grand castle throne room", "on a cliff overlooking a misty fantasy kingdom",
+      "in a candlelit medieval tavern", "beside a mystical waterfall", "in an ancient elven temple covered in vines"],
+    lighting: ["ethereal magical glow", "god rays streaming through the trees", "warm torchlight", "soft moonlight with floating particles"],
+    outfits: {
+      sfw: ["wearing ornate silver armor", "wearing a flowing emerald gown with gold embroidery", "wearing leather ranger armor and a hooded cloak",
+        "wearing a sorceress robe with glowing runes", "wearing a regal crown and a velvet cape"],
+      spicy: ["wearing revealing fantasy bikini armor", "wearing a sheer silk gown with a plunging neckline", "wearing a corset and thigh-high leather boots",
+        "wearing translucent priestess robes", "wearing a torn, revealing battle dress"],
+      nsfw: ["nude, wearing only a golden circlet and jewelry", "completely nude, adorned with glowing body runes",
+        "nude with sheer magical silk barely draped over her", "topless, wearing only a jeweled belt and silk loincloth"],
+    },
+    acc: ["an ornate golden circlet", "a glowing magic staff", "an elven sword", "jeweled earrings", "a crystal pendant"] },
+
+  { id: "cyberpunk", name: "Cyberpunk / Neon",
+    kw: ["cyberpunk", "neon", "cyber", "cyborg", "android", "hacker", "hologram", "holographic", "megacity", "netrunner", "techwear"],
+    chars: ["cyborg with glowing cybernetic implants", "netrunner hacker", "android with seamless synthetic skin", "street samurai"],
+    settings: ["on a rain-soaked neon street in a futuristic megacity", "in a cramped hacker den full of holographic screens",
+      "on a rooftop overlooking a neon skyline", "in a crowded night market with glowing signs", "inside a sleek futuristic nightclub"],
+    lighting: ["neon pink and cyan lighting", "holographic glow", "neon rim lighting with rain reflections", "harsh blue LED light"],
+    outfits: {
+      sfw: ["wearing a glossy black techwear jacket and cargo pants", "wearing a reflective holographic bodysuit",
+        "wearing a cropped leather jacket with LED trim", "wearing a high-collar futuristic trench coat"],
+      spicy: ["wearing a tight latex catsuit unzipped to the chest", "wearing a neon mesh crop top and micro shorts",
+        "wearing a cyberpunk bodysuit with daring cutouts", "wearing a holographic bikini and thigh-high boots"],
+      nsfw: ["nude with glowing cybernetic tattoos across her body", "topless, wearing only a techwear harness and shorts",
+        "completely nude, neon reflections on her skin"],
+    },
+    acc: ["a glowing visor", "a chrome cybernetic arm", "neon earrings", "an LED choker", "fingerless gloves"] },
+
+  { id: "gothic", name: "Gothic / Dark",
+    kw: ["goth", "gothic", "vampire", "witch", "cathedral", "graveyard", "cemetery", "victorian", "occult", "halloween", "crypt"],
+    chars: ["vampire with pale skin", "witch", "gothic noblewoman", "dark priestess"],
+    settings: ["in a candlelit gothic cathedral", "in a foggy moonlit graveyard", "in a Victorian mansion with velvet drapes",
+      "in a dark library filled with ancient tomes", "on a stone balcony of a gothic castle at night"],
+    lighting: ["dim candlelight", "cold moonlight through stained glass", "dramatic chiaroscuro lighting", "eerie blue fog lighting"],
+    outfits: {
+      sfw: ["wearing a black lace Victorian gown", "wearing a black velvet dress with a high collar",
+        "wearing a gothic corset dress and lace gloves", "wearing a long black hooded cloak"],
+      spicy: ["wearing black lace lingerie and a garter belt", "wearing a tight leather corset and fishnet stockings",
+        "wearing a sheer black lace gown", "wearing a black latex dress"],
+      nsfw: ["nude, draped in a sheer black lace veil", "completely nude on red velvet",
+        "nude except for black thigh-high stockings and a choker", "topless, wearing only a black underbust corset"],
+    },
+    acc: ["a black velvet choker", "silver occult jewelry", "a lace veil", "an antique silver locket"] },
+
+  { id: "office", name: "Office / Business",
+    kw: ["office", "business", "ceo", "secretary", "boss", "corporate", "meeting", "desk", "lawyer", "executive", "suit", "boardroom"],
+    settings: ["in a modern glass-walled corner office", "at a sleek desk in a high-rise office overlooking the city",
+      "in a boardroom with floor-to-ceiling windows", "in a stylish loft workspace", "in the elevator of a luxury office tower"],
+    lighting: ["bright natural window light", "soft office lighting", "evening city lights through the window", "clean daylight"],
+    outfits: {
+      sfw: ["wearing a tailored navy pantsuit", "wearing a white blouse and a black pencil skirt", "wearing a fitted blazer dress",
+        "wearing a silk blouse and high-waisted trousers", "wearing a turtleneck and wide-leg pants"],
+      spicy: ["wearing an unbuttoned white blouse showing a lace bra", "wearing a tight pencil skirt, sheer blouse and stockings",
+        "wearing a blazer with nothing underneath", "wearing a short fitted skirt suit and heels"],
+      nsfw: ["nude except for an open blazer", "topless, wearing only a pencil skirt and heels",
+        "completely nude except for black high heels and stockings"],
+    },
+    acc: ["stylish glasses", "a slim gold watch", "pearl earrings", "black stiletto heels", "a leather portfolio"] },
+
+  { id: "fitness", name: "Fitness / Gym",
+    kw: ["gym", "fitness", "workout", "yoga", "athletic", "sport", "sports", "running", "jogging", "crossfit", "pilates", "exercise", "training"],
+    body: ["athletic, toned body", "fit, muscular body", "lean, toned physique with defined abs"],
+    settings: ["in a modern gym with weights and mirrors", "in a bright yoga studio", "on an outdoor running track",
+      "in a boxing gym", "in a sleek home gym", "in a locker room"],
+    lighting: ["bright gym lighting", "soft morning light", "dramatic side lighting highlighting muscle definition", "natural daylight"],
+    outfits: {
+      sfw: ["wearing a sports bra and high-waisted leggings", "wearing a fitted tank top and running shorts",
+        "wearing a sleek one-piece workout bodysuit", "wearing a cropped hoodie and joggers", "wearing boxing gloves and athletic wear"],
+      spicy: ["wearing a tiny sports bra and booty shorts", "wearing sheer leggings and a cropped top",
+        "wearing a sweaty, clinging tank top", "wearing a high-cut leotard"],
+      nsfw: ["topless, wearing only workout leggings", "nude, toned body glistening with sweat",
+        "completely nude, a towel slipping off after a workout"],
+    },
+    acc: ["wireless earbuds", "a sweatband", "a water bottle", "a fitness tracker", "lifting gloves"] },
+
+  { id: "cozy", name: "Cozy Home",
+    kw: ["home", "bedroom", "bed", "cozy", "morning", "couch", "sofa", "living room", "kitchen", "apartment", "pajamas", "lazy", "sunday"],
+    settings: ["in a cozy bedroom with white linen sheets", "on a plush sofa in a warm living room", "in a sunlit kitchen",
+      "on a window seat on a rainy day", "in a cozy cabin by the fireplace"],
+    lighting: ["soft morning light through sheer curtains", "warm lamp light", "cozy firelight", "overcast window light"],
+    outfits: {
+      sfw: ["wearing an oversized knit sweater", "wearing silk pajamas", "wearing an oversized t-shirt and fuzzy socks",
+        "wearing a cozy robe", "wearing a cotton loungewear set"],
+      spicy: ["wearing only an oversized shirt and panties", "wearing a lace bralette and pajama shorts", "wearing a silk robe loosely tied",
+        "wearing a satin camisole and lace shorts", "wearing an oversized sweater slipping off one shoulder"],
+      nsfw: ["nude, tangled in white bedsheets", "topless, wearing only panties", "completely nude, holding a coffee mug",
+        "nude with a sheet barely covering her hips"],
+    },
+    acc: ["a mug of coffee", "fuzzy socks", "reading glasses", "a soft blanket"] },
+
+  { id: "glamour", name: "Glamour / Nightlife",
+    kw: ["glamour", "red carpet", "gala", "party", "club", "nightclub", "cocktail", "luxury", "casino", "vegas", "champagne", "runway", "penthouse"],
+    settings: ["on a red carpet with paparazzi flashes", "in a luxury penthouse at night", "at an upscale cocktail bar",
+      "at a glamorous casino table", "in the VIP section of a nightclub", "on a fashion runway"],
+    lighting: ["camera flashes and spotlight", "warm moody bar lighting", "glittering club lights", "elegant soft spotlight"],
+    outfits: {
+      sfw: ["wearing a sequined evening gown", "wearing an elegant red satin gown with a high slit", "wearing a little black dress",
+        "wearing a glittering cocktail dress", "wearing a white tuxedo-style blazer dress"],
+      spicy: ["wearing a backless dress with a plunging neckline", "wearing a sheer sequined mini dress",
+        "wearing a skin-tight bodycon dress", "wearing a dress with daring cutouts"],
+      nsfw: ["nude except for diamond jewelry and high heels", "topless, wearing only a sequined skirt",
+        "completely nude, a fur coat slipping off her shoulders"],
+    },
+    acc: ["a diamond necklace", "a glass of champagne", "long satin gloves", "chandelier earrings", "a designer clutch"] },
+
+  { id: "pinup", name: "Vintage Pin-up",
+    kw: ["pinup", "pin-up", "retro", "vintage", "50s", "1950s", "40s", "rockabilly", "old hollywood", "diner"],
+    settings: ["in a retro 1950s diner", "next to a classic red convertible", "in a vintage Hollywood dressing room",
+      "at a retro gas station", "on a set with a polka dot backdrop"],
+    lighting: ["classic Hollywood glamour lighting", "soft vintage studio lighting", "warm nostalgic sunlight", "butterfly lighting"],
+    outfits: {
+      sfw: ["wearing a polka dot halter dress", "wearing high-waisted shorts and a tied gingham shirt", "wearing a vintage sailor-style outfit",
+        "wearing a 1950s swing dress", "wearing a retro high-waisted two-piece swimsuit"],
+      spicy: ["wearing vintage lingerie with seamed stockings", "wearing a retro corset and garters",
+        "wearing a knotted crop shirt and tiny shorts", "wearing a sheer vintage negligee"],
+      nsfw: ["topless, wearing only seamed stockings and heels", "nude except for vintage heels and seamed stockings",
+        "completely nude in a classic 1950s pin-up style"],
+    },
+    acc: ["a red bandana headscarf", "cat-eye sunglasses", "a pearl necklace", "red peep-toe heels"] },
+
+  { id: "nature", name: "Nature / Outdoors",
+    kw: ["forest", "nature", "meadow", "field", "flowers", "garden", "mountain", "lake", "river", "waterfall", "countryside",
+      "sunflower", "lavender", "autumn", "spring", "woods", "hiking", "camping"],
+    settings: ["in a field of wildflowers", "in a misty pine forest", "by a crystal-clear mountain lake", "in a lavender field",
+      "under autumn trees with falling leaves", "beside a hidden waterfall"],
+    lighting: ["soft golden hour light", "dappled sunlight through leaves", "misty morning light", "warm sunset backlight"],
+    outfits: {
+      sfw: ["wearing a flowing linen dress", "wearing a boho floral maxi dress", "wearing a knit cardigan and jeans",
+        "wearing hiking shorts and a flannel shirt", "wearing a white cotton peasant blouse"],
+      spicy: ["wearing a sheer white dress in the sunlight", "wearing a crochet bikini top and denim shorts",
+        "wearing a flannel shirt open over a bralette", "wearing a short sundress blowing in the wind"],
+      nsfw: ["completely nude, bathing in a forest stream", "topless, wearing only a flowing skirt",
+        "nude, wearing only a flower crown", "nude with wildflowers in her hair"],
+    },
+    acc: ["a flower crown", "a woven basket", "a wide-brim hat", "a wildflower bouquet"] },
+
+  { id: "scifi", name: "Sci-fi / Space",
+    kw: ["space", "sci-fi", "scifi", "spaceship", "starship", "astronaut", "alien", "galaxy", "planet", "nebula", "space station"],
+    chars: ["starship captain", "space bounty hunter", "android pilot", "alien with iridescent blue skin"],
+    settings: ["on the bridge of a sleek starship", "on an alien planet with two moons", "inside a white futuristic space station",
+      "in a hangar beside a fighter spacecraft", "beside a viewport overlooking a colorful nebula"],
+    lighting: ["cool blue holographic light", "soft sterile white light", "the glow of a distant nebula", "dramatic rim light from a nearby star"],
+    outfits: {
+      sfw: ["wearing a sleek white space suit", "wearing a fitted starship captain uniform", "wearing high-tech armor plating",
+        "wearing a form-fitting flight suit"],
+      spicy: ["wearing a skin-tight futuristic bodysuit with cutouts", "wearing a metallic silver bikini",
+        "wearing an unzipped flight suit showing cleavage"],
+      nsfw: ["nude, floating in zero gravity", "completely nude with glowing bioluminescent patterns on her skin",
+        "topless, wearing only a futuristic utility belt and shorts"],
+    },
+    acc: ["a holographic wrist display", "a plasma pistol", "a sleek visor", "a glowing earpiece"] },
+
+  { id: "street", name: "Urban Streetwear",
+    kw: ["street", "urban", "city", "downtown", "graffiti", "skate", "hip hop", "subway", "alley", "rooftop", "streetwear"],
+    settings: ["on a busy downtown street", "against a graffiti wall in an alley", "in a subway station",
+      "on a rooftop at sunset over the city", "at a skate park", "on a crosswalk in Tokyo at night"],
+    lighting: ["harsh direct flash", "overcast city light", "golden hour light between buildings", "neon street signs at night"],
+    outfits: {
+      sfw: ["wearing an oversized hoodie and bike shorts", "wearing baggy cargo pants and a crop top",
+        "wearing a leather jacket, ripped jeans and sneakers", "wearing a vintage band t-shirt and a mini skirt",
+        "wearing a puffer jacket and leggings"],
+      spicy: ["wearing a tiny crop top and low-rise jeans", "wearing a mesh top over a bralette",
+        "wearing a mini skirt and fishnet tights", "wearing a tight tube top and cargo pants"],
+      nsfw: ["topless, wearing only baggy jeans", "nude except for sneakers and a baseball cap", "nude, wearing only an open leather jacket"],
+    },
+    acc: ["hoop earrings", "a baseball cap", "chunky sneakers", "a chain necklace", "headphones around her neck"] },
+
+  { id: "boudoir", name: "Boudoir",
+    kw: ["boudoir", "lingerie", "sensual", "intimate", "silk", "satin", "hotel", "bathtub", "bath", "shower", "bubble bath"],
+    settings: ["on a bed with satin sheets in a luxury hotel suite", "in a clawfoot bathtub with rose petals",
+      "in front of a vintage vanity mirror", "on a velvet chaise lounge", "in a steamy glass shower"],
+    lighting: ["soft warm window light", "moody candlelight", "low-key dramatic lighting", "soft diffused boudoir lighting"],
+    outfits: {
+      sfw: ["wearing a silk robe", "wearing an elegant satin slip dress", "wearing a soft cashmere wrap"],
+      spicy: ["wearing delicate black lace lingerie", "wearing a sheer babydoll nightie", "wearing a red lace bra and garter set",
+        "wearing a satin corset and stockings", "wearing a sheer bodysuit"],
+      nsfw: ["completely nude, sheer fabric draped over her", "topless, wearing only lace panties",
+        "nude, covered in bubbles in the bath", "nude, wet skin in the shower"],
+    },
+    acc: ["a delicate gold body chain", "pearl earrings", "a lace choker", "sheer thigh-high stockings"] },
+
+  { id: "noir", name: "Rainy Noir",
+    kw: ["noir", "rain", "rainy", "detective", "1940s", "smoky", "jazz", "umbrella", "film noir", "mystery"],
+    settings: ["on a rainy city street at night", "in a smoky 1940s jazz club", "in a dim detective office with blinds",
+      "under a streetlamp in the rain", "in a vintage hotel lobby"],
+    lighting: ["venetian blind shadows", "a single streetlamp in the rain", "low-key film noir lighting", "warm smoky stage light"],
+    outfits: {
+      sfw: ["wearing a belted trench coat and fedora", "wearing a 1940s silk evening dress", "wearing a fitted wool skirt suit",
+        "wearing a sequined jazz singer gown"],
+      spicy: ["wearing a trench coat over lingerie", "wearing a slinky satin dress with a thigh slit", "wearing silk stockings and a sheer slip"],
+      nsfw: ["nude except for an open trench coat", "topless, wearing only a pencil skirt and stockings",
+        "completely nude, striped by venetian blind shadows"],
+    },
+    acc: ["a fedora", "long black gloves", "a pearl necklace", "a red umbrella"] },
+
+  { id: "western", name: "Western / Cowgirl",
+    kw: ["cowgirl", "western", "ranch", "farm", "rodeo", "wild west", "desert", "saloon", "texas", "barn"],
+    chars: ["cowgirl", "gunslinger"],
+    settings: ["on a ranch at sunset with horses", "in a dusty wild west saloon", "in a desert canyon",
+      "by a wooden fence in the countryside", "in a rustic barn with hay bales"],
+    lighting: ["warm dusty sunset light", "harsh desert sun", "soft barn light through wooden slats", "orange evening glow"],
+    outfits: {
+      sfw: ["wearing a cowboy hat, plaid shirt and jeans", "wearing a suede fringe jacket and boots", "wearing a denim dress and cowboy boots",
+        "wearing a western vest and leather chaps over jeans"],
+      spicy: ["wearing a tied-up plaid shirt and denim cutoffs", "wearing a cowboy hat, denim bikini and boots",
+        "wearing leather chaps over lace panties"],
+      nsfw: ["nude except for a cowboy hat and boots", "topless, wearing only denim cutoffs and a cowboy hat",
+        "completely nude, lying in a hay-filled barn"],
+    },
+    acc: ["a cowboy hat", "a leather gun belt", "turquoise jewelry", "cowboy boots", "a coiled lasso"] },
+
+  { id: "winter", name: "Winter / Snow",
+    kw: ["winter", "snow", "ski", "christmas", "cabin", "holiday", "ice", "chalet", "snowy", "hot tub"],
+    settings: ["in a snowy pine forest", "in a ski lodge by a roaring fire", "on a snowy mountain slope",
+      "in a cabin decorated for Christmas", "by a frozen lake at dusk", "in a steaming outdoor hot tub surrounded by snow"],
+    lighting: ["soft snowy daylight", "warm fireplace glow", "twinkling string lights", "cold blue twilight"],
+    outfits: {
+      sfw: ["wearing a white faux fur coat and knit beanie", "wearing a cozy turtleneck sweater", "wearing a stylish ski suit",
+        "wearing a festive red velvet dress", "wearing a cable-knit sweater dress and boots"],
+      spicy: ["wearing a red lace lingerie set with fur trim", "wearing only a chunky knit sweater and thigh-high socks",
+        "wearing a bikini in a snowy hot tub", "wearing a sexy red velvet holiday outfit"],
+      nsfw: ["nude in a steaming hot tub surrounded by snow", "completely nude on a fur rug by the fireplace",
+        "topless, wrapped loosely in a fur blanket"],
+    },
+    acc: ["a knit beanie", "fur-trimmed gloves", "a cozy scarf", "a cup of hot cocoa"] },
+];
+const THEME_BY_ID = Object.fromEntries(THEMES.map(t => [t.id, t]));
+
+const STYLES = {
+  photo:     { name: "📷 Photorealistic", photo: true,
+    tags: "photorealistic, raw photo, ultra realistic, detailed skin texture, 8k uhd, dslr",
+    nat: "A photorealistic photograph", natEnd: "Ultra realistic, natural skin texture, sharp focus.", pony: "photo, realistic" },
+  cinematic: { name: "🎬 Cinematic", photo: true,
+    tags: "cinematic film still, anamorphic lens, film grain, color graded, dramatic composition",
+    nat: "A cinematic film still", natEnd: "Anamorphic look, subtle film grain, rich color grading.", pony: "photo, realistic, cinematic" },
+  film:      { name: "🎞️ Analog film", photo: true,
+    tags: "analog film photo, Kodak Portra 400, 35mm film, film grain, soft faded colors",
+    nat: "A 35mm analog film photograph", natEnd: "Shot on Kodak Portra 400 with soft film grain.", pony: "photo, film grain" },
+  editorial: { name: "💄 Fashion editorial", photo: true,
+    tags: "high fashion editorial photography, magazine cover quality, professional retouching",
+    nat: "A high-fashion editorial photograph", natEnd: "Magazine-quality, professionally retouched.", pony: "photo, realistic, fashion" },
+  anime:     { name: "🌸 Anime", anime: true,
+    tags: "anime style, detailed anime illustration, cel shading, vibrant colors, clean lineart",
+    nat: "An anime-style illustration", natEnd: "Clean lineart, cel shading, vibrant colors.", pony: "source_anime" },
+  semireal:  { name: "🎨 Semi-realistic",
+    tags: "semi-realistic, digital painting, highly detailed, smooth shading, trending on artstation",
+    nat: "A semi-realistic digital painting", natEnd: "Smooth painterly shading, highly detailed.", pony: "" },
+  fantasyart:{ name: "🐉 Fantasy art",
+    tags: "epic fantasy art, digital painting, concept art, intricate details, dramatic lighting",
+    nat: "An epic fantasy digital painting", natEnd: "Intricate details in a painterly concept-art style.", pony: "" },
+  render3d:  { name: "🧊 3D render",
+    tags: "3d render, octane render, unreal engine 5, subsurface scattering, ultra detailed",
+    nat: "A highly detailed 3D render", natEnd: "Octane-style rendering with realistic subsurface scattering.", pony: "3d" },
+  oil:       { name: "🖼️ Oil painting",
+    tags: "classical oil painting, renaissance style, visible brushstrokes, rich textured canvas",
+    nat: "A classical oil painting", natEnd: "Visible brushstrokes on textured canvas, old-master style.", pony: "traditional media, painting" },
+  comic:     { name: "💥 Comic book", anime: true,
+    tags: "comic book art, bold ink lines, halftone shading, vibrant flat colors",
+    nat: "A comic book illustration", natEnd: "Bold ink lines and vibrant flat colors.", pony: "source_cartoon" },
+};
+
+const FORMATS = {
+  tags:    { name: "SD / SDXL (tags)" },
+  pony:    { name: "Pony (score tags)" },
+  natural: { name: "Flux (sentences)" },
+};
+
+const QUALITY = {
+  photo: "best quality, masterpiece, highly detailed, sharp focus",
+  art: "masterpiece, best quality, very aesthetic, absurdres, highly detailed",
+};
+const RATING = { sfw: "rating_safe", spicy: "rating_questionable", nsfw: "rating_explicit" };
+
+const NEG_BASE = "worst quality, low quality, lowres, blurry, jpeg artifacts, bad anatomy, deformed, disfigured, " +
+  "extra limbs, extra fingers, mutated hands, poorly drawn hands, poorly drawn face, ugly, duplicate, " +
+  "watermark, signature, text, logo, cropped, out of frame, multiple people";
+const NEG_SAFETY = "child, kid, teen, underage, loli, childlike, childlike body";
+const NEG_PHOTO = "cartoon, anime, illustration, painting, drawing, 3d render, cgi, doll, plastic skin, airbrushed";
+const NEG_ANIME = "photorealistic, realistic, photo, 3d";
+const NEG_LEVEL = {
+  sfw: "nsfw, nude, naked, nipples, explicit, lingerie",
+  spicy: "nude, naked, nipples, areola, genitals, explicit",
+  nsfw: "",
+};
+
+/* Words that tell us the idea already covers a category, so we don't add a random one on top. */
+const DETECT = {
+  age: ["milf", "mature", "middle-aged", "middle aged", "older woman", "years old", "year old", "yo"],
+  ethnicity: ["asian", "japanese", "korean", "chinese", "indian", "latina", "latin", "black", "african", "european", "nordic",
+    "scandinavian", "arab", "middle eastern", "persian", "mexican", "brazilian", "russian", "italian", "french", "irish",
+    "filipina", "thai", "vietnamese", "white", "caucasian", "mixed", "ebony", "spanish", "german", "polish", "ukrainian",
+    "swedish", "greek", "turkish", "hawaiian", "polynesian", "native american"],
+  character: ["elf", "elven", "sorceress", "witch", "vampire", "valkyrie", "dryad", "princess", "queen", "priestess", "cyborg",
+    "android", "hacker", "captain", "bounty hunter", "cowgirl", "gunslinger", "warrior", "ranger", "samurai", "mermaid", "angel",
+    "demon", "succubus", "knight", "mage", "alien", "pirate", "ninja", "goddess", "nurse", "maid", "barista", "astronaut"],
+  hairColor: ["blonde", "blond", "brunette", "redhead", "red hair", "ginger", "auburn", "black hair", "raven", "silver hair",
+    "white hair", "pink hair", "blue hair", "platinum", "purple hair", "green hair", "dark hair", "brown hair", "copper", "gray hair"],
+  hairStyle: ["ponytail", "bun", "braid", "braids", "braided", "bob", "pixie", "curly", "wavy", "straight hair", "long hair",
+    "short hair", "bangs", "afro", "dreadlocks", "updo", "hairstyle"],
+  eyes: ["eyes", "eyed"],
+  body: ["curvy", "slim", "skinny", "athletic", "thick", "fit", "muscular", "chubby", "plus-size", "plus size", "voluptuous",
+    "hourglass", "slender", "toned", "tall", "busty", "bbw", "figure", "body"],
+  bust: ["breast", "breasts", "bust", "busty", "boobs", "chest", "cleavage"],
+  details: ["freckle", "freckles", "tattoo", "tattoos", "tattooed", "piercing", "pierced", "makeup", "lipstick", "beauty mark", "mole"],
+  expression: ["smile", "smiling", "smirk", "smirking", "laugh", "laughing", "grin", "grinning", "pout", "pouting", "wink",
+    "serious", "angry", "sad", "seductive", "sultry", "shy", "blushing", "expression"],
+  outfit: ["wearing", "dress", "bikini", "lingerie", "nude", "naked", "topless", "jeans", "skirt", "shirt", "suit", "armor",
+    "uniform", "robe", "gown", "swimsuit", "leotard", "corset", "stockings", "outfit", "kimono", "hoodie", "shorts", "leggings",
+    "costume", "latex", "leather", "sweater", "bodysuit", "towel", "bra", "panties", "jacket", "coat", "pajamas", "clothes"],
+  accessory: ["glasses", "sunglasses", "hat", "necklace", "earrings", "choker", "jewelry", "gloves", "scarf", "cap", "crown",
+    "tiara", "holding", "sword", "staff", "umbrella", "visor"],
+  pose: ["standing", "sitting", "lying", "laying", "kneeling", "walking", "leaning", "posing", "dancing", "running", "squatting",
+    "bending", "stretching", "reclining", "arching", "crouching", "floating", "pose"],
+  setting: ["beach", "bar", "club", "bedroom", "bed", "office", "forest", "city", "street", "gym", "pool", "shower", "bath",
+    "kitchen", "studio", "castle", "spaceship", "car", "hotel", "park", "field", "mountain", "desert", "cafe", "café", "library",
+    "rooftop", "alley", "jungle", "lake", "ocean", "sea", "snow", "room", "home", "house", "garden", "tavern", "throne", "temple",
+    "river", "waterfall", "balcony", "sofa", "couch", "diner", "ranch", "barn", "cathedral", "graveyard", "church", "train",
+    "subway", "boat", "yacht", "island", "space", "planet", "forest", "meadow", "restaurant", "stage", "window", "hallway"],
+  lighting: ["light", "lighting", "lit", "sunset", "sunrise", "golden hour", "neon", "moonlight", "moonlit", "candle",
+    "candlelight", "shadows", "backlit", "glow", "glowing"],
+  framing: ["close-up", "closeup", "close up", "portrait", "full body", "full-body", "upper body", "headshot", "selfie",
+    "pov", "from behind", "from above", "from below", "wide shot", "cowboy shot"],
+  lens: ["lens", "mm", "bokeh", "depth of field", "canon", "nikon", "sony", "fujifilm"],
+};
+
+/* Safety: these block a prompt outright. */
+const BLOCKS = [
+  { re: /\b(child|children|kid|kids|minors|underage|under-age|teen|teens|teenager|teenagers|teenage|preteen|pre-teen|tween|tweens|loli|lolis|lolita|lolicon|shota|shotacon|jailbait|toddler|infant|baby girl|little girl|little girls|young girl|young girls|schoolgirl|schoolgirls|school girl|school uniform|middle school|high school|highschool|elementary school|junior high|grade school|childlike|child-like|barely legal|stepdaughter|step-daughter|step daughter|pubescent|prepubescent|underdeveloped)\b/i,
+    msg: "This generator only makes prompts of adult women, so words that suggest a minor are blocked." },
+  { re: /\b([0-9]|1[0-7])\s*(?:-\s*)?(?:yo|y\/o|y\.o\.?|(?:years?|yrs?)[\s-]*old)\b/i,
+    msg: "This generator only makes prompts of adult women, so ages under 18 are blocked." },
+  { re: /\baged?\s+([0-9]|1[0-7])\b/i,
+    msg: "This generator only makes prompts of adult women, so ages under 18 are blocked." },
+  { re: /\b(rape|raped|raping|rapist|noncon|non-con|non-consensual|nonconsensual|molest\w*|drugged|unconscious|passed out|against her will|forced sex|sex slave|abused|abuse)\b/i,
+    msg: "Non-consensual content isn't supported." },
+  { re: /\b(celebrity|celebrities|celeb|celebs|look-?alike|deepfake|famous (?:actress|singer|model|influencer)|my (?:ex|girlfriend|wife|coworker|co-worker|neighbou?r|boss|crush|classmate|sister|cousin|friend|teacher|stepmom|step-mom|mom|mother))\b/i,
+    msg: "Prompts of real, identifiable people aren't supported." },
+];
+const NSFW_HINT = /\b(nude|naked|topless|nsfw|explicit|nipples?|bare breasts?|lingerie|undressed)\b/i;
+
+const EXAMPLES = ["redhead at a beach bar at sunset", "elf archer in an enchanted forest", "cyberpunk hacker in the neon rain",
+  "goth woman in a candlelit cathedral", "blonde fitness model at the gym", "vintage pin-up with a red convertible",
+  "lazy Sunday morning in bed", "cowgirl on a ranch at golden hour", "CEO in a glass office at night"];
+
+const TIPS = {
+  tags: "SD / SDXL checkpoints · 832×1216 portrait (or 1024×1024 for close-ups) · 25–35 steps · CFG 5–7 · DPM++ 2M Karras",
+  pony: "Pony-based checkpoints · 832×1216 · CFG 6–7 · 25–30 steps · Euler a or DPM++ 2M Karras · Clip skip 2",
+  natural: "Flux models · 832×1216 · Guidance 3–3.5 · 20–28 steps · Flux ignores negative prompts, so you can leave it empty",
+};
+
+/* ===================== HELPERS ===================== */
+
+const $ = s => document.querySelector(s);
+const rand = a => a[Math.floor(Math.random() * a.length)];
+const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+const uniq = a => [...new Set(a)];
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&");
+const tidy = s => s.replace(/\s+/g, " ").replace(/\s+,/g, ",").replace(/,(\s*,)+/g, ",").replace(/^[,\s]+|[,\s]+$/g, "").trim();
+
+function art(word) {
+  const w = String(word).toLowerCase();
+  if (/^(8|11|18)/.test(w)) return "an";
+  if (/^(eu|uni|one|use|usu)/.test(w)) return "a";
+  if (/^(hour|honest|heir)/.test(w)) return "an";
+  return /^[aeiou]/.test(w) ? "an" : "a";
+}
+function joinAnd(list) {
+  const l = list.filter(Boolean);
+  if (l.length <= 1) return l[0] || "";
+  if (l.length === 2) return l[0] + " and " + l[1];
+  return l.slice(0, -1).join(", ") + ", and " + l[l.length - 1];
+}
+function hasKw(text, kw) {
+  return new RegExp("(^|[^a-z0-9])" + escRe(kw) + "(s|es)?(?![a-z0-9])", "i").test(text);
+}
+function leveled(map, level) {
+  const i = LV.indexOf(level);
+  return i > 0 ? uniq([...map[level], ...map[LV[i - 1]]]) : [...map.sfw];
+}
+function hairFrom(color, style) {
+  if (style) return tidy(style.replace("{c}", color || ""));
+  return color ? color + " hair" : "";
+}
+
+/* ===================== STATE ===================== */
+
+const DEFAULTS = { level: "sfw", style: "photo", format: "tags", theme: "random", count: 1,
+  fill: true, emphasize: true, quality: true, locks: {} };
+let state = loadState();
+
+function loadState() {
+  try {
+    const s = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem("nf_settings") || "{}"));
+    s.locks = s.locks || {};
+    if (s.level !== "sfw" && !localStorage.getItem("nf_adult_ok")) s.level = "sfw";
+    if (!STYLES[s.style]) s.style = DEFAULTS.style;
+    if (!FORMATS[s.format]) s.format = DEFAULTS.format;
+    if (s.theme !== "random" && !THEME_BY_ID[s.theme]) s.theme = "random";
+    return s;
+  } catch (e) { return JSON.parse(JSON.stringify(DEFAULTS)); }
+}
+function saveState() {
+  try { localStorage.setItem("nf_settings", JSON.stringify(state)); } catch (e) {}
+}
+
+/* ===================== SAFETY ===================== */
+
+function checkIdea(idea, level) {
+  for (const b of BLOCKS) if (b.re.test(idea)) return b.msg;
+  if (level !== "sfw" && /\b(asleep|sleeping|unaware)\b/i.test(idea))
+    return "Sleeping or unaware subjects aren't supported for Spicy or NSFW prompts.";
+  return null;
+}
+function normalizeIdea(idea) {
+  return tidy(idea.replace(/\bgirls\b/gi, "women").replace(/\bgirl\b/gi, "woman").replace(/\bgals?\b/gi, "woman"));
+}
+
+/* ===================== GENERATOR ===================== */
+
+function pickTheme(low) {
+  if (state.theme !== "random") return THEME_BY_ID[state.theme];
+  if (low) {
+    let best = null, bestScore = 0;
+    for (const t of THEMES) {
+      const score = t.kw.reduce((n, k) => n + (hasKw(low, k) ? 1 : 0), 0);
+      if (score > bestScore) { best = t; bestScore = score; }
+    }
+    if (best) return best;
+  }
+  return rand(THEMES);
+}
+
+function makeParts(idea) {
+  const low = (idea || "").toLowerCase();
+  const level = state.level;
+  const theme = pickTheme(low);
+  const mentioned = cat => !!idea && (DETECT[cat] || []).some(k => hasKw(low, k));
+  const skipRandom = cat => !!idea && (!state.fill || mentioned(cat));
+
+  const pick = (cat, pool, prob = 1) => {
+    const lock = state.locks[cat] || RANDOM;
+    if (lock === NONE) return "";
+    if (lock !== RANDOM) return lock;
+    if (skipRandom(cat) || !pool || !pool.length || Math.random() > prob) return "";
+    return rand(pool);
+  };
+
+  // Age is always adult. A number is added unless the idea already states an age.
+  let age = null;
+  const ageLock = state.locks.age || RANDOM;
+  if (ageLock !== RANDOM) {
+    const o = AGE_OPTS.find(a => a.id === ageLock) || AGE_DEFAULT;
+    age = randInt(o.min, o.max);
+  } else if (!mentioned("age")) {
+    age = randInt(AGE_DEFAULT.min, AGE_DEFAULT.max);
+  }
+
+  const hairColor = pick("hairColor", HAIR_COLORS);
+  const hairStyle = pick("hairStyle", HAIR_STYLES, 0.95);
+
+  let bust = "";
+  if (level !== "sfw" || (state.locks.bust && state.locks.bust !== RANDOM)) bust = pick("bust", BUST, 0.75);
+
+  let details = [];
+  const dLock = state.locks.details || RANDOM;
+  if (dLock !== NONE && dLock !== RANDOM) details = [dLock];
+  else if (dLock === RANDOM && !skipRandom("details")) {
+    const n = Math.random() < 0.35 ? 2 : (Math.random() < 0.85 ? 1 : 0);
+    const pool = [...DETAILS];
+    for (let i = 0; i < n; i++) details.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  }
+
+  const style = STYLES[state.style];
+  let angle = "";
+  if ((state.locks.framing || RANDOM) !== NONE && !skipRandom("framing") && Math.random() < 0.35) angle = rand(ANGLES);
+  let lens = "";
+  if (style.photo && !skipRandom("lens") && Math.random() < 0.8) lens = rand(LENSES);
+
+  return {
+    theme, age,
+    ethnicity: pick("ethnicity", ETHNICITY, 0.85),
+    character: pick("character", theme.chars || [], 0.7),
+    hair: hairFrom(hairColor, hairStyle),
+    eyes: pick("eyes", EYES, 0.9),
+    body: pick("body", theme.body || BODY, 0.9),
+    bust, details,
+    expression: pick("expression", leveled(EXPR, level), 0.9),
+    outfit: pick("outfit", theme.outfits[level]),
+    accessory: pick("accessory", theme.acc, 0.55),
+    pose: pick("pose", leveled(POSES, level), 0.95),
+    setting: pick("setting", theme.settings),
+    lighting: pick("lighting", Math.random() < 0.85 ? theme.lighting : LIGHTING),
+    framing: pick("framing", FRAMING),
+    angle, lens,
+  };
+}
+
+function weightIdea(idea) {
+  const clean = idea.replace(/[()\[\]{}:]/g, " ").replace(/\s+/g, " ").trim();
+  return clean ? `(${clean}:1.2)` : "";
+}
+
+function buildTags(p, idea) {
+  const st = STYLES[state.style];
+  const out = [];
+  if (state.format === "pony") {
+    out.push("score_9, score_8_up, score_7_up");
+    if (st.pony) out.push(st.pony);
+    out.push(RATING[state.level]);
+  } else if (state.quality) {
+    out.push(st.photo ? QUALITY.photo : QUALITY.art);
+  }
+  out.push(st.tags);
+  if (state.level === "nsfw") out.push("nsfw");
+  out.push("solo");
+  out.push(`adult ${p.ethnicity ? p.ethnicity + " " : ""}woman`);
+  if (p.age) out.push(`${p.age} years old`);
+  if (p.character) out.push(p.character);
+  if (idea) out.push(state.emphasize ? weightIdea(idea) : idea);
+  out.push(p.hair, p.eyes, p.body, p.bust, ...p.details, p.expression, p.outfit, p.accessory,
+    p.pose, p.setting, p.lighting, p.framing, p.angle, p.lens);
+  return tidy(out.filter(Boolean).join(", "));
+}
+
+function buildNatural(p, idea) {
+  const st = STYLES[state.style];
+  const S = [];
+  const ageBit = p.age ? `${art(p.age)} ${p.age}-year-old` : "an adult";
+  let subj = `${st.nat} of ${ageBit} ${p.ethnicity ? p.ethnicity + " " : ""}woman`;
+  if (p.character) subj += `, portrayed as ${art(p.character)} ${p.character}`;
+  S.push(subj + ".");
+  if (idea) S.push(cap(idea.replace(/[.!\s]+$/, "")) + ".");
+
+  const bodyBit = p.body ? `${art(p.body)} ${p.body}${p.bust ? " with " + p.bust : ""}` : p.bust;
+  const look = [p.hair, p.eyes, bodyBit].filter(Boolean);
+  if (look.length) S.push(`She has ${joinAnd(look)}.`);
+
+  if (p.details.length && p.expression) S.push(`Her features include ${joinAnd(p.details)}, and she has ${p.expression}.`);
+  else if (p.details.length) S.push(`Her features include ${joinAnd(p.details)}.`);
+  else if (p.expression) S.push(`She has ${p.expression}.`);
+
+  if (p.outfit) S.push(`She is ${p.outfit}${p.accessory ? ", with " + p.accessory : ""}.`);
+  else if (p.accessory) S.push(`She has ${p.accessory}.`);
+
+  if (p.pose && p.setting) S.push(`She is ${p.pose} ${p.setting}.`);
+  else if (p.pose) S.push(`She is ${p.pose}.`);
+  else if (p.setting) S.push(`The scene is set ${p.setting}.`);
+
+  const tech = [p.lighting, p.framing, p.angle, p.lens].filter(Boolean);
+  if (tech.length) S.push(cap(tech.join(", ")) + ".");
+  S.push(st.natEnd);
+  return tidy(S.join(" "));
+}
+
+function buildNegative() {
+  const st = STYLES[state.style];
+  const parts = [];
+  if (state.format === "pony") parts.push("score_6, score_5, score_4");
+  parts.push(NEG_BASE, NEG_SAFETY);
+  if (st.photo) parts.push(NEG_PHOTO);
+  if (st.anime) parts.push(NEG_ANIME);
+  parts.push(NEG_LEVEL[state.level]);
+  return tidy(parts.filter(Boolean).join(", "));
+}
+
+function generateOne(rawIdea) {
+  const idea = rawIdea ? normalizeIdea(rawIdea) : "";
+  const p = makeParts(idea);
+  const positive = state.format === "natural" ? buildNatural(p, idea) : buildTags(p, idea);
+  return {
+    positive, negative: buildNegative(),
+    meta: [p.theme.name, state.level, STYLES[state.style].name.replace(/^\S+\s/, ""), FORMATS[state.format].name],
+    level: state.level,
+  };
+}
+
+/* ===================== UI ===================== */
+
+const LOCK_CATS = [
+  { key: "age", label: "Age" },
+  { key: "ethnicity", label: "Ethnicity / look" },
+  { key: "character", label: "Character type" },
+  { key: "hairColor", label: "Hair color" },
+  { key: "hairStyle", label: "Hairstyle" },
+  { key: "eyes", label: "Eyes" },
+  { key: "body", label: "Body type" },
+  { key: "bust", label: "Bust" },
+  { key: "details", label: "Face & skin detail" },
+  { key: "expression", label: "Expression" },
+  { key: "outfit", label: "Outfit" },
+  { key: "accessory", label: "Accessory" },
+  { key: "pose", label: "Pose" },
+  { key: "setting", label: "Setting" },
+  { key: "lighting", label: "Lighting" },
+  { key: "framing", label: "Framing" },
+];
+
+function optionGroups(key) {
+  const lv = state.level;
+  const th = state.theme === "random" ? null : THEME_BY_ID[state.theme];
+  const fromThemes = fn => th ? [{ items: fn(th) }]
+    : THEMES.map(t => ({ label: t.name, items: fn(t) })).filter(g => g.items.length);
+  switch (key) {
+    case "age": return [{ items: AGE_OPTS.map(a => [a.id, a.label]) }];
+    case "ethnicity": return [{ items: ETHNICITY }];
+    case "character": return fromThemes(t => t.chars || []);
+    case "hairColor": return [{ items: HAIR_COLORS }];
+    case "hairStyle": return [{ items: HAIR_STYLES.map(s => [s, hairFrom("", s)]) }];
+    case "eyes": return [{ items: EYES }];
+    case "body": return [{ items: uniq([...BODY, ...THEMES.flatMap(t => t.body || [])]) }];
+    case "bust": return [{ items: BUST }];
+    case "details": return [{ items: DETAILS }];
+    case "expression": return [{ items: leveled(EXPR, lv) }];
+    case "outfit": return fromThemes(t => t.outfits[lv]);
+    case "accessory": return fromThemes(t => t.acc);
+    case "pose": return [{ items: leveled(POSES, lv) }];
+    case "setting": return fromThemes(t => t.settings);
+    case "lighting": return [{ label: "General", items: LIGHTING }, ...fromThemes(t => t.lighting).map(g => ({ label: g.label || "This theme", items: g.items }))];
+    case "framing": return [{ items: FRAMING }];
+  }
+  return [];
+}
+
+function buildLocks() {
+  const box = $("#locks");
+  box.innerHTML = "";
+  for (const c of LOCK_CATS) {
+    const wrap = document.createElement("div");
+    const id = "lock_" + c.key;
+    const lab = document.createElement("label");
+    lab.className = "lbl"; lab.htmlFor = id; lab.textContent = c.label;
+    const sel = document.createElement("select");
+    sel.id = id; sel.dataset.key = c.key;
+    const add = (parent, value, text) => {
+      const o = document.createElement("option"); o.value = value; o.textContent = text; parent.appendChild(o);
+    };
+    add(sel, RANDOM, "🎲 Random");
+    if (c.key !== "age") add(sel, NONE, "🚫 Leave out");
+    const groups = optionGroups(c.key);
+    const values = new Set();
+    for (const g of groups) {
+      const parent = g.label ? Object.assign(document.createElement("optgroup"), { label: g.label }) : sel;
+      for (const it of g.items) {
+        const [v, t] = Array.isArray(it) ? it : [it, it];
+        values.add(v); add(parent, v, t);
+      }
+      if (g.label) sel.appendChild(parent);
+    }
+    const cur = state.locks[c.key];
+    if (cur && (cur === NONE || values.has(cur))) sel.value = cur;
+    else { delete state.locks[c.key]; sel.value = RANDOM; }
+    if (c.key === "character" && !values.size) { sel.disabled = true; sel.options[0].textContent = "— not used by this theme —"; }
+    sel.classList.toggle("locked", sel.value !== RANDOM);
+    sel.addEventListener("change", () => {
+      if (sel.value === RANDOM) delete state.locks[c.key]; else state.locks[c.key] = sel.value;
+      sel.classList.toggle("locked", sel.value !== RANDOM);
+      saveState();
+    });
+    wrap.append(lab, sel);
+    box.appendChild(wrap);
+  }
+  saveState();
+}
+
+function fillSelect(sel, entries, value) {
+  sel.innerHTML = "";
+  for (const [v, t] of entries) {
+    const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o);
+  }
+  sel.value = value;
+}
+
+function renderLevel() {
+  document.querySelectorAll("#level button").forEach(b => b.classList.toggle("on", b.dataset.v === state.level));
+}
+
+function setLevel(v) {
+  if (v === state.level) return;
+  if (v !== "sfw" && !localStorage.getItem("nf_adult_ok")) {
+    const ok = confirm("Adult content\n\nSpicy and NSFW prompts are for adults only. Confirm you are 18 or older. " +
+      "This tool only describes fictional adult women.");
+    if (!ok) return;
+    try { localStorage.setItem("nf_adult_ok", "1"); } catch (e) {}
+  }
+  state.level = v;
+  renderLevel(); buildLocks(); saveState();
+}
+
+function showMsg(text, kind) {
+  const m = $("#ideaMsg");
+  if (!text) { m.hidden = true; return; }
+  m.hidden = false; m.className = "msg " + kind; m.textContent = text;
+}
+
+function toast(text) {
+  const t = $("#toast");
+  t.textContent = text; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1400);
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) {}
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove(); return ok;
+}
+async function copyAndToast(text, what) {
+  toast((await copyText(text)) ? `Copied ${what}` : "Select the text and copy it manually");
+}
+
+function autosize(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids); return e;
+}
+
+function renderResult(r) {
+  const meta = el("div", { className: "meta" },
+    ...r.meta.map((m, i) => el("span", { className: "tag" + (i === 1 ? " lv-" + r.level : ""), textContent: i === 1 ? m.toUpperCase() : m })));
+  const pos = el("textarea", { className: "out pos", readOnly: true, value: r.positive });
+  const neg = el("textarea", { className: "out neg", readOnly: true, value: r.negative });
+  const copyPos = el("button", { className: "btn sm", textContent: "Copy" });
+  const copyNeg = el("button", { className: "btn sm", textContent: "Copy" });
+  copyPos.onclick = () => copyAndToast(r.positive, "prompt");
+  copyNeg.onclick = () => copyAndToast(r.negative, "negative prompt");
+  const both = el("button", { className: "btn sm", textContent: "📋 Copy both" });
+  both.onclick = () => copyAndToast(`Prompt:\n${r.positive}\n\nNegative prompt:\n${r.negative}`, "both");
+  const save = el("button", { className: "btn sm", textContent: "♥ Save" });
+  save.onclick = () => { addFav(r); save.textContent = "♥ Saved"; save.disabled = true; };
+  const card = el("article", { className: "card result" },
+    meta,
+    el("div", { className: "phead" }, el("span", { className: "lbl", textContent: "Prompt" }), copyPos), pos,
+    el("div", { className: "phead" }, el("span", { className: "lbl", textContent: "Negative prompt" }), copyNeg), neg,
+    el("div", { className: "tip", textContent: "⚙️ Starting settings: " + TIPS[state.format] }),
+    el("div", { className: "actions" }, both, save));
+  return { card, areas: [pos, neg] };
+}
+
+function run(useIdea) {
+  const raw = useIdea ? $("#idea").value.trim() : "";
+  if (raw) {
+    const err = checkIdea(raw, state.level);
+    if (err) { showMsg(err, "err"); return; }
+    if (state.level === "sfw" && NSFW_HINT.test(raw)) showMsg("Your idea sounds spicy. Switch Content to Spicy or NSFW, or the SFW negative prompt will work against it.", "warn");
+    else showMsg("");
+  } else showMsg("");
+
+  const box = $("#results");
+  box.innerHTML = "";
+  const areas = [];
+  for (let i = 0; i < state.count; i++) {
+    const r = renderResult(generateOne(raw));
+    box.appendChild(r.card); areas.push(...r.areas);
+  }
+  areas.forEach(autosize);
+  box.firstElementChild.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ----- Saved prompts ----- */
+function getFavs() { try { return JSON.parse(localStorage.getItem("nf_favs") || "[]"); } catch (e) { return []; } }
+function setFavs(f) { try { localStorage.setItem("nf_favs", JSON.stringify(f.slice(0, 200))); } catch (e) {} renderFavs(); }
+function addFav(r) { setFavs([{ positive: r.positive, negative: r.negative, meta: r.meta, t: Date.now() }, ...getFavs()]); toast("Saved"); }
+function renderFavs() {
+  const favs = getFavs();
+  $("#favCount").textContent = favs.length;
+  const list = $("#favList");
+  list.innerHTML = "";
+  if (!favs.length) { list.appendChild(el("div", { className: "empty", textContent: "Nothing saved yet. Tap ♥ Save on a prompt you like." })); return; }
+  favs.forEach((f, i) => {
+    const cp = el("button", { className: "btn sm", textContent: "Copy prompt" });
+    cp.onclick = () => copyAndToast(f.positive, "prompt");
+    const cn = el("button", { className: "btn sm", textContent: "Copy negative" });
+    cn.onclick = () => copyAndToast(f.negative, "negative prompt");
+    const del = el("button", { className: "btn sm ghost", textContent: "Delete" });
+    del.onclick = () => { const a = getFavs(); a.splice(i, 1); setFavs(a); };
+    list.appendChild(el("div", { className: "fav" },
+      el("div", { className: "meta" }, ...(f.meta || []).map(m => el("span", { className: "tag", textContent: m }))),
+      el("p", { textContent: f.positive }),
+      el("p", { className: "neg", textContent: "Negative: " + f.negative }),
+      el("div", { className: "actions" }, cp, cn, del)));
+  });
+}
+
+/* ----- Wire up ----- */
+function init() {
+  fillSelect($("#style"), Object.entries(STYLES).map(([k, v]) => [k, v.name]), state.style);
+  fillSelect($("#format"), Object.entries(FORMATS).map(([k, v]) => [k, v.name]), state.format);
+  fillSelect($("#theme"), [["random", "🎲 Any theme"], ...THEMES.map(t => [t.id, t.name])], state.theme);
+  $("#count").value = String(state.count);
+  $("#fill").checked = state.fill;
+  $("#emphasize").checked = state.emphasize;
+  $("#quality").checked = state.quality;
+  renderLevel(); buildLocks(); renderFavs();
+
+  const chips = $("#chips");
+  for (const ex of EXAMPLES) {
+    const c = el("button", { className: "chip", textContent: ex, type: "button" });
+    c.onclick = () => { $("#idea").value = ex; $("#idea").focus(); };
+    chips.appendChild(c);
+  }
+
+  document.querySelectorAll("#level button").forEach(b => b.onclick = () => setLevel(b.dataset.v));
+  $("#style").onchange = e => { state.style = e.target.value; saveState(); };
+  $("#format").onchange = e => { state.format = e.target.value; saveState(); };
+  $("#theme").onchange = e => { state.theme = e.target.value; buildLocks(); };
+  $("#count").onchange = e => { state.count = Number(e.target.value) || 1; saveState(); };
+  for (const k of ["fill", "emphasize", "quality"]) $("#" + k).onchange = e => { state[k] = e.target.checked; saveState(); };
+  $("#resetLocks").onclick = () => { state.locks = {}; buildLocks(); toast("All details set to random"); };
+  $("#btnIdea").onclick = () => run(true);
+  $("#btnRandom").onclick = () => run(false);
+  $("#idea").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(true); });
+  $("#clearFav").onclick = () => { if (confirm("Delete all saved prompts?")) setFavs([]); };
+}
+
+// Exposed for testing in the browser console.
+window.NF = { generateOne, checkIdea, normalizeIdea, get state() { return state; }, THEMES, STYLES, FORMATS };
+init();
+</script>
+</body>
+</html>
