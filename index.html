@@ -128,7 +128,6 @@
       <div><label class="lbl" for="style">Style</label><select id="style"></select></div>
       <div><label class="lbl" for="format">Model type</label><select id="format"></select></div>
       <div><label class="lbl" for="theme">Theme</label><select id="theme"></select><div class="hint" id="themeHint"></div></div>
-      <div><label class="lbl" for="outfitStyle">Outfit</label><select id="outfitStyle"></select><div class="hint" id="outfitHint"></div></div>
       <div><label class="lbl" for="poseType">Pose</label><select id="poseType"></select></div>
       <div><label class="lbl" for="count">How many</label>
         <select id="count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
@@ -142,12 +141,11 @@
     </div>
     <div class="toggles">
       <span class="tl">🔀 Mix &amp; match:</span>
-      <label><input type="checkbox" id="mixOutfit"> Outfits</label>
       <label><input type="checkbox" id="mixPose"> Poses</label>
       <label><input type="checkbox" id="mixExpr"> Expressions</label>
       <label><input type="checkbox" id="mixHair"> Hairstyles</label>
     </div>
-    <div class="hint">When on, each one is built from random parts (clothing pieces, colors, arms and head, mouth and eyes, cut and bangs) instead of a fixed list.</div>
+    <div class="hint">When on, each one is built from random parts (arms and head, mouth and eyes, cut and bangs) instead of a fixed list. Clothing is always picked one piece at a time.</div>
     <details id="fine">
       <summary>🎛️ Fine-tune <span class="muted">(optional: lock any detail, the rest stays random)</span></summary>
       <div class="grid" id="locks"></div>
@@ -213,14 +211,16 @@ const EYES = ["green eyes", "emerald green eyes", "blue eyes", "ice-blue eyes", 
   "warm hazel eyes with gold flecks", "brown eyes", "dark brown eyes", "honey-brown eyes", "gray eyes",
   "steel-gray eyes", "amber eyes", "almond-shaped dark eyes"];
 
-const FACE = ["a heart-shaped face", "a sharp, defined jawline", "high cheekbones", "full, plump lips",
+const FACE = ["a heart-shaped face", "long, dark lashes", "a cute button nose", "a strong brow line", "a soft, rounded jaw", "hooded eyes",
+  "prominent collarbones and a long neck", "a sharp, defined jawline", "high cheekbones", "full, plump lips",
   "thick, groomed eyebrows", "softly arched eyebrows", "a delicate nose", "a strong, elegant nose",
   "soft, feminine features", "striking, angular features", "deep dimples", "a gap-toothed smile", "an oval face"];
 
 const SKIN = ["light freckles across her nose and cheeks", "a small beauty mark above her lip", "a beauty mark on her cheek",
   "sun-kissed skin", "glowing, dewy skin", "freckled shoulders", "delicate fine-line tattoos on her arm",
   "a floral sleeve tattoo", "a small tattoo on her collarbone", "a small nose stud", "a septum ring",
-  "subtle tan lines", "smooth, radiant skin"];
+  "subtle tan lines", "smooth, radiant skin", "a beauty mark on her collarbone", "a small tattoo on her hip", "a script tattoo along her ribs",
+  "faint stretch marks on her hips", "a scattering of moles on her shoulders"];
 
 const MAKEUP = ["natural, minimal makeup", "smoky eye makeup", "bold red lipstick", "glossy neutral lips",
   "sharp winged eyeliner", "soft pink blush and glossy lips", "bronzed, sun-kissed makeup", "dramatic dark lipstick",
@@ -234,7 +234,19 @@ const BODY = ["slender figure", "athletic, toned body", "curvy figure", "hourgla
   "thick, curvy figure", "lean, model-like figure", "statuesque figure"];
 
 const BODY_DETAIL = ["a slim waist", "toned abs", "long, toned legs", "wide hips", "soft curves",
-  "defined collarbones", "toned arms", "a narrow waist and curvy hips", "thick thighs"];
+  "defined collarbones", "toned arms", "a narrow waist and curvy hips", "thick thighs", "a soft belly", "broad, strong shoulders",
+  "shapely calves", "a long, elegant neck", "a defined back"];
+
+const LIPS = ["full, pouty lips", "plump, glossy lips", "soft natural lips", "a defined cupid's bow", "wide, sensual lips",
+  "naturally rosy lips", "lips with a slight natural pout"];
+const BUTT = ["a round, firm butt", "a perky butt", "wide hips and a full, round butt", "a toned, athletic butt", "a thick, curvy butt",
+  "a heart-shaped butt"];
+/* Only used when no ethnicity is given, so the two never disagree. */
+const SKIN_TONE = ["fair porcelain skin", "pale ivory skin", "light, rosy skin", "warm beige skin", "olive skin", "golden tan skin",
+  "caramel skin", "warm brown skin", "rich dark brown skin", "deep ebony skin"];
+/* Bare-skin details for NSFW and Explicit. */
+const SHEEN = ["glistening, oiled skin", "a light sheen of sweat on her skin", "goosebumps on her bare skin", "water droplets on her bare skin",
+  "tan lines on her bare skin", "body glitter on her skin"];
 
 const BUST = ["medium breasts", "large breasts", "full natural breasts", "perky breasts", "huge breasts"];
 
@@ -463,17 +475,7 @@ const PLAIN = { id: "none", name: "No theme",
   lighting: ["softbox studio lighting", "beauty dish lighting", "soft window light", "a dramatic single-light setup",
     "clean high-key lighting", "low-key studio lighting with a rim light"],
   bg: ["a clean seamless background", "a soft shadow on the wall behind her", "a subtle gradient background", "a minimal, uncluttered background"],
-  outfits: {
-    sfw: ["wearing a fitted white t-shirt and blue jeans", "wearing a black turtleneck", "wearing a simple slip dress",
-      "wearing a cozy oversized sweater", "wearing a crisp white button-up shirt", "wearing a ribbed tank top and high-waisted trousers",
-      "wearing a denim jacket over a sundress", "wearing a knit midi dress"],
-    spicy: ["wearing a matching lace bra and panties", "wearing a fitted bodysuit", "wearing only an oversized white shirt",
-      "wearing a satin slip dress with thin straps", "wearing a crop top and tiny shorts", "wearing a sheer mesh top over a bralette"],
-    nsfw: ["completely nude", "topless, wearing only jeans", "nude except for thigh-high stockings",
-      "topless, wearing only lace panties", "nude, holding a sheer fabric loosely against her body"],
-  },
-  acc: ["a delicate necklace", "small hoop earrings", "a silk scrunchie", "a simple watch"],
-  shoes: ["barefoot", "white sneakers", "black heels", "ankle boots"] };
+  acc: ["a delicate necklace", "small hoop earrings", "a silk scrunchie", "a simple watch"], };
 
 const THEMES = [
   { id: "beach", name: "Beach & Summer",
@@ -484,16 +486,7 @@ const THEMES = [
     lighting: ["golden hour sunlight", "bright midday sun with sparkling water", "warm sunset glow", "backlight from the setting sun with lens flare"],
     bg: ["palm trees swaying in the breeze", "gentle waves rolling onto the shore", "seagulls in the distant sky",
       "a turquoise horizon", "footprints in the wet sand"],
-    outfits: {
-      sfw: ["wearing a flowy white sundress", "wearing a floral sarong and a straw hat", "wearing denim shorts and a cropped linen top",
-        "wearing a one-piece swimsuit", "wearing an open linen shirt over a swimsuit"],
-      spicy: ["wearing a tiny string bikini", "wearing a wet white t-shirt over a bikini", "wearing a high-cut one-piece swimsuit",
-        "wearing a sheer cover-up over a bikini", "wearing a micro bikini"],
-      nsfw: ["topless, wearing only bikini bottoms", "completely nude, wet skin glistening", "nude except for a sheer sarong around her hips",
-        "nude, skinny dipping"],
-    },
-    acc: ["oversized sunglasses", "a straw sun hat", "a shell necklace", "a hibiscus flower in her hair"],
-    shoes: ["barefoot in the sand", "platform sandals", "strappy flat sandals"] },
+    acc: ["oversized sunglasses", "a straw sun hat", "a shell necklace", "a hibiscus flower in her hair"], },
 
   { id: "fantasy", name: "Fantasy",
     kw: ["fantasy", "elf", "elven", "sorceress", "warrior", "knight", "princess", "queen", "castle", "dragon", "medieval",
@@ -505,16 +498,7 @@ const THEMES = [
     lighting: ["an ethereal magical glow", "god rays streaming through the trees", "warm torchlight", "soft moonlight with floating particles"],
     bg: ["glowing fireflies drifting through the air", "ancient stone ruins in the distance", "a dragon silhouetted against the sky",
       "magical sparkles floating around her", "towering castle spires"],
-    outfits: {
-      sfw: ["wearing ornate silver armor", "wearing a flowing emerald gown with gold embroidery", "wearing leather ranger armor and a hooded cloak",
-        "wearing a sorceress robe with glowing runes", "wearing a regal crown and a velvet cape"],
-      spicy: ["wearing revealing fantasy bikini armor", "wearing a sheer silk gown with a plunging neckline", "wearing a corset and thigh-high leather boots",
-        "wearing translucent priestess robes", "wearing a torn, revealing battle dress"],
-      nsfw: ["nude, wearing only a golden circlet and jewelry", "completely nude, adorned with glowing body runes",
-        "nude with sheer magical silk barely draped over her", "topless, wearing only a jeweled belt and silk loincloth"],
-    },
-    acc: ["an ornate golden circlet", "a glowing magic staff", "an elven sword", "jeweled earrings", "a crystal pendant"],
-    shoes: ["tall leather boots", "barefoot", "ornate armored boots"] },
+    acc: ["an ornate golden circlet", "a glowing magic staff", "an elven sword", "jeweled earrings", "a crystal pendant"], },
 
   { id: "cyberpunk", name: "Cyberpunk / Neon",
     kw: ["cyberpunk", "neon", "cyber", "cyborg", "android", "hacker", "hologram", "holographic", "megacity", "netrunner", "techwear"],
@@ -524,16 +508,7 @@ const THEMES = [
     lighting: ["neon pink and cyan lighting", "a holographic glow", "neon rim lighting with rain reflections", "harsh blue LED light"],
     bg: ["holographic billboards", "steam rising from street vents", "flying cars streaking past", "wet pavement reflecting neon signs",
       "tangled cables and glowing signs"],
-    outfits: {
-      sfw: ["wearing a glossy black techwear jacket and cargo pants", "wearing a reflective holographic bodysuit",
-        "wearing a cropped leather jacket with LED trim", "wearing a high-collar futuristic trench coat"],
-      spicy: ["wearing a tight latex catsuit unzipped to the chest", "wearing a neon mesh crop top and micro shorts",
-        "wearing a cyberpunk bodysuit with daring cutouts", "wearing a holographic bikini and thigh-high boots"],
-      nsfw: ["nude with glowing cybernetic tattoos across her body", "topless, wearing only a techwear harness and shorts",
-        "completely nude, neon reflections on her skin"],
-    },
-    acc: ["a glowing visor", "a chrome cybernetic arm", "neon earrings", "an LED choker", "fingerless gloves"],
-    shoes: ["chunky platform boots", "glowing high-top sneakers", "thigh-high vinyl boots"] },
+    acc: ["a glowing visor", "a chrome cybernetic arm", "neon earrings", "an LED choker", "fingerless gloves"], },
 
   { id: "gothic", name: "Gothic / Dark",
     kw: ["goth", "gothic", "vampire", "witch", "cathedral", "graveyard", "cemetery", "victorian", "occult", "halloween", "crypt"],
@@ -543,16 +518,7 @@ const THEMES = [
     lighting: ["dim candlelight", "cold moonlight through stained glass", "dramatic chiaroscuro lighting", "eerie blue fog lighting"],
     bg: ["flickering candles all around", "wisps of fog curling around her", "gargoyles perched on stone ledges",
       "stained glass windows", "dark red roses scattered nearby"],
-    outfits: {
-      sfw: ["wearing a black lace Victorian gown", "wearing a black velvet dress with a high collar",
-        "wearing a gothic corset dress and lace gloves", "wearing a long black hooded cloak"],
-      spicy: ["wearing black lace lingerie and a garter belt", "wearing a tight leather corset and fishnet stockings",
-        "wearing a sheer black lace gown", "wearing a black latex dress"],
-      nsfw: ["nude, draped in a sheer black lace veil", "completely nude on red velvet",
-        "nude except for black thigh-high stockings and a choker", "topless, wearing only a black underbust corset"],
-    },
-    acc: ["a black velvet choker", "silver occult jewelry", "a lace veil", "an antique silver locket"],
-    shoes: ["black platform boots", "lace-up Victorian boots", "black stiletto heels"] },
+    acc: ["a black velvet choker", "silver occult jewelry", "a lace veil", "an antique silver locket"], },
 
   { id: "office", name: "Office / Business",
     kw: ["office", "business", "ceo", "secretary", "boss", "corporate", "meeting", "desk", "lawyer", "executive", "suit", "boardroom"],
@@ -561,16 +527,7 @@ const THEMES = [
     lighting: ["bright natural window light", "soft office lighting", "evening city lights through the window", "clean daylight"],
     bg: ["a city skyline through the windows", "a sleek laptop and coffee cup on the desk", "glass walls and modern furniture",
       "potted plants and minimalist decor"],
-    outfits: {
-      sfw: ["wearing a tailored navy pantsuit", "wearing a white blouse and a black pencil skirt", "wearing a fitted blazer dress",
-        "wearing a silk blouse and high-waisted trousers", "wearing a turtleneck and wide-leg pants"],
-      spicy: ["wearing an unbuttoned white blouse showing a lace bra", "wearing a tight pencil skirt, sheer blouse and stockings",
-        "wearing a blazer with nothing underneath", "wearing a short fitted skirt suit"],
-      nsfw: ["nude except for an open blazer", "topless, wearing only a pencil skirt",
-        "completely nude except for black stockings"],
-    },
-    acc: ["stylish glasses", "a slim gold watch", "pearl earrings", "a leather portfolio"],
-    shoes: ["black stiletto heels", "beige pointed pumps", "sleek loafers"] },
+    acc: ["stylish glasses", "a slim gold watch", "pearl earrings", "a leather portfolio"], },
 
   { id: "fitness", name: "Fitness / Gym",
     kw: ["gym", "fitness", "workout", "yoga", "athletic", "sport", "sports", "running", "jogging", "crossfit", "pilates", "exercise", "training"],
@@ -579,16 +536,7 @@ const THEMES = [
       "in a boxing gym", "in a sleek home gym", "in a locker room"],
     lighting: ["bright gym lighting", "soft morning light", "dramatic side lighting highlighting muscle definition", "natural daylight"],
     bg: ["racks of dumbbells", "large mirrors reflecting the room", "a yoga mat beneath her", "morning sun streaming through tall windows"],
-    outfits: {
-      sfw: ["wearing a sports bra and high-waisted leggings", "wearing a fitted tank top and running shorts",
-        "wearing a sleek one-piece workout bodysuit", "wearing a cropped hoodie and joggers", "wearing boxing gloves and athletic wear"],
-      spicy: ["wearing a tiny sports bra and booty shorts", "wearing sheer leggings and a cropped top",
-        "wearing a sweaty, clinging tank top", "wearing a high-cut leotard"],
-      nsfw: ["topless, wearing only workout leggings", "nude, toned body glistening with sweat",
-        "completely nude, a towel slipping off after a workout"],
-    },
-    acc: ["wireless earbuds", "a sweatband", "a water bottle", "a fitness tracker", "lifting gloves"],
-    shoes: ["running sneakers", "barefoot", "training shoes"] },
+    acc: ["wireless earbuds", "a sweatband", "a water bottle", "a fitness tracker", "lifting gloves"], },
 
   { id: "cozy", name: "Cozy Home",
     kw: ["home", "bedroom", "bed", "cozy", "morning", "couch", "sofa", "living room", "kitchen", "apartment", "pajamas", "lazy", "sunday"],
@@ -597,16 +545,7 @@ const THEMES = [
     lighting: ["soft morning light through sheer curtains", "warm lamp light", "cozy firelight", "overcast window light"],
     bg: ["a steaming mug of coffee nearby", "fairy lights strung along the wall", "rumpled blankets and pillows",
       "raindrops on the window", "a stack of books on the nightstand"],
-    outfits: {
-      sfw: ["wearing an oversized knit sweater", "wearing silk pajamas", "wearing an oversized t-shirt",
-        "wearing a cozy robe", "wearing a cotton loungewear set"],
-      spicy: ["wearing only an oversized shirt and panties", "wearing a lace bralette and pajama shorts", "wearing a silk robe loosely tied",
-        "wearing a satin camisole and lace shorts", "wearing an oversized sweater slipping off one shoulder"],
-      nsfw: ["nude, tangled in white bedsheets", "topless, wearing only panties", "completely nude, holding a coffee mug",
-        "nude with a sheet barely covering her hips"],
-    },
-    acc: ["a mug of coffee", "reading glasses", "a soft blanket", "a silk scrunchie"],
-    shoes: ["fuzzy slippers", "barefoot", "cozy wool socks"] },
+    acc: ["a mug of coffee", "reading glasses", "a soft blanket", "a silk scrunchie"], },
 
   { id: "glamour", name: "Glamour / Nightlife",
     kw: ["glamour", "red carpet", "gala", "party", "club", "nightclub", "cocktail", "luxury", "casino", "vegas", "champagne", "runway", "penthouse"],
@@ -615,16 +554,7 @@ const THEMES = [
     lighting: ["camera flashes and a spotlight", "warm moody bar lighting", "glittering club lights", "an elegant soft spotlight"],
     bg: ["glittering city lights below", "champagne glasses on the table", "crystal chandeliers overhead",
       "velvet ropes and gold accents", "a blur of camera flashes"],
-    outfits: {
-      sfw: ["wearing a sequined evening gown", "wearing an elegant red satin gown with a high slit", "wearing a little black dress",
-        "wearing a glittering cocktail dress", "wearing a white tuxedo-style blazer dress"],
-      spicy: ["wearing a backless dress with a plunging neckline", "wearing a sheer sequined mini dress",
-        "wearing a skin-tight bodycon dress", "wearing a dress with daring cutouts"],
-      nsfw: ["nude except for diamond jewelry", "topless, wearing only a sequined skirt",
-        "completely nude, a fur coat slipping off her shoulders"],
-    },
-    acc: ["a diamond necklace", "a glass of champagne", "long satin gloves", "chandelier earrings", "a designer clutch"],
-    shoes: ["strappy stiletto heels", "glittering pumps", "crystal-embellished heels"] },
+    acc: ["a diamond necklace", "a glass of champagne", "long satin gloves", "chandelier earrings", "a designer clutch"], },
 
   { id: "pinup", name: "Vintage Pin-up",
     kw: ["pinup", "pin-up", "retro", "vintage", "50s", "1950s", "40s", "rockabilly", "old hollywood", "diner"],
@@ -632,16 +562,7 @@ const THEMES = [
       "at a retro gas station", "on a set with a polka dot backdrop"],
     lighting: ["classic Hollywood glamour lighting", "soft vintage studio lighting", "warm nostalgic sunlight", "butterfly lighting"],
     bg: ["a vintage jukebox", "checkered floor tiles", "retro neon signs", "a chrome-trimmed classic car"],
-    outfits: {
-      sfw: ["wearing a polka dot halter dress", "wearing high-waisted shorts and a tied gingham shirt", "wearing a vintage sailor-style outfit",
-        "wearing a 1950s swing dress", "wearing a retro high-waisted two-piece swimsuit"],
-      spicy: ["wearing vintage lingerie with seamed stockings", "wearing a retro corset and garters",
-        "wearing a knotted crop shirt and tiny shorts", "wearing a sheer vintage negligee"],
-      nsfw: ["topless, wearing only seamed stockings", "nude except for seamed stockings",
-        "completely nude in a classic 1950s pin-up style"],
-    },
-    acc: ["a red bandana headscarf", "cat-eye sunglasses", "a pearl necklace", "a red flower in her hair"],
-    shoes: ["red peep-toe heels", "saddle shoes", "vintage platform heels"] },
+    acc: ["a red bandana headscarf", "cat-eye sunglasses", "a pearl necklace", "a red flower in her hair"], },
 
   { id: "nature", name: "Nature / Outdoors",
     kw: ["forest", "nature", "meadow", "field", "flowers", "garden", "mountain", "lake", "river", "waterfall", "countryside",
@@ -651,16 +572,7 @@ const THEMES = [
     lighting: ["soft golden hour light", "dappled sunlight through leaves", "misty morning light", "warm sunset backlight"],
     bg: ["wildflowers swaying in the breeze", "sunbeams breaking through the trees", "a distant mountain range",
       "butterflies fluttering nearby", "falling autumn leaves"],
-    outfits: {
-      sfw: ["wearing a flowing linen dress", "wearing a boho floral maxi dress", "wearing a knit cardigan and jeans",
-        "wearing hiking shorts and a flannel shirt", "wearing a white cotton peasant blouse"],
-      spicy: ["wearing a sheer white dress in the sunlight", "wearing a crochet bikini top and denim shorts",
-        "wearing a flannel shirt open over a bralette", "wearing a short sundress blowing in the wind"],
-      nsfw: ["completely nude, bathing in a forest stream", "topless, wearing only a flowing skirt",
-        "nude, wearing only a flower crown", "nude with wildflowers in her hair"],
-    },
-    acc: ["a flower crown", "a woven basket", "a wide-brim hat", "a wildflower bouquet"],
-    shoes: ["barefoot", "hiking boots", "woven sandals"] },
+    acc: ["a flower crown", "a woven basket", "a wide-brim hat", "a wildflower bouquet"], },
 
   { id: "scifi", name: "Sci-fi / Space",
     kw: ["space", "sci-fi", "scifi", "spaceship", "starship", "astronaut", "alien", "galaxy", "planet", "nebula", "space station"],
@@ -669,16 +581,7 @@ const THEMES = [
       "in a hangar beside a fighter spacecraft", "beside a viewport overlooking a colorful nebula"],
     lighting: ["cool blue holographic light", "soft sterile white light", "the glow of a distant nebula", "dramatic rim light from a nearby star"],
     bg: ["a swirling nebula outside the window", "glowing holographic control panels", "distant planets in the sky", "sleek white corridors"],
-    outfits: {
-      sfw: ["wearing a sleek white space suit", "wearing a fitted starship captain uniform", "wearing high-tech armor plating",
-        "wearing a form-fitting flight suit"],
-      spicy: ["wearing a skin-tight futuristic bodysuit with cutouts", "wearing a metallic silver bikini",
-        "wearing an unzipped flight suit showing cleavage"],
-      nsfw: ["nude, floating in zero gravity", "completely nude with glowing bioluminescent patterns on her skin",
-        "topless, wearing only a futuristic utility belt and shorts"],
-    },
-    acc: ["a holographic wrist display", "a plasma pistol", "a sleek visor", "a glowing earpiece"],
-    shoes: ["magnetic space boots", "sleek white boots"] },
+    acc: ["a holographic wrist display", "a plasma pistol", "a sleek visor", "a glowing earpiece"], },
 
   { id: "street", name: "Urban Streetwear",
     kw: ["street", "urban", "city", "downtown", "graffiti", "skate", "hip hop", "subway", "alley", "rooftop", "streetwear"],
@@ -686,16 +589,7 @@ const THEMES = [
       "on a rooftop at sunset over the city", "at a skate park", "on a crosswalk in Tokyo at night"],
     lighting: ["harsh direct flash", "overcast city light", "golden hour light between buildings", "neon street signs at night"],
     bg: ["graffiti-covered walls", "yellow taxis blurring past", "steam rising from a manhole", "city lights bokeh", "pigeons scattering on the pavement"],
-    outfits: {
-      sfw: ["wearing an oversized hoodie and bike shorts", "wearing baggy cargo pants and a crop top",
-        "wearing a leather jacket and ripped jeans", "wearing a vintage band t-shirt and a mini skirt",
-        "wearing a puffer jacket and leggings"],
-      spicy: ["wearing a tiny crop top and low-rise jeans", "wearing a mesh top over a bralette",
-        "wearing a mini skirt and fishnet tights", "wearing a tight tube top and cargo pants"],
-      nsfw: ["topless, wearing only baggy jeans", "nude except for a baseball cap", "nude, wearing only an open leather jacket"],
-    },
-    acc: ["hoop earrings", "a baseball cap", "a chain necklace", "headphones around her neck"],
-    shoes: ["chunky sneakers", "combat boots", "high-top sneakers"] },
+    acc: ["hoop earrings", "a baseball cap", "a chain necklace", "headphones around her neck"], },
 
   { id: "boudoir", name: "Boudoir",
     kw: ["boudoir", "lingerie", "sensual", "intimate", "silk", "satin", "hotel", "bathtub", "bath", "shower", "bubble bath"],
@@ -704,15 +598,7 @@ const THEMES = [
     lighting: ["soft warm window light", "moody candlelight", "low-key dramatic lighting", "soft diffused boudoir lighting"],
     bg: ["rose petals scattered around", "flickering candles on the nightstand", "sheer curtains billowing softly",
       "a vintage mirror reflecting her silhouette"],
-    outfits: {
-      sfw: ["wearing a silk robe", "wearing an elegant satin slip dress", "wearing a soft cashmere wrap"],
-      spicy: ["wearing delicate black lace lingerie", "wearing a sheer flowing nightie", "wearing a red lace bra and garter set",
-        "wearing a satin corset and stockings", "wearing a sheer bodysuit"],
-      nsfw: ["completely nude, sheer fabric draped over her", "topless, wearing only lace panties",
-        "nude, covered in bubbles in the bath", "nude, wet skin in the shower"],
-    },
-    acc: ["a delicate gold body chain", "pearl earrings", "a lace choker", "sheer thigh-high stockings"],
-    shoes: ["barefoot", "black stiletto heels", "satin slippers"] },
+    acc: ["a delicate gold body chain", "pearl earrings", "a lace choker", "sheer thigh-high stockings"], },
 
   { id: "noir", name: "Rainy Noir",
     kw: ["noir", "rain", "rainy", "detective", "1940s", "smoky", "jazz", "umbrella", "film noir", "mystery"],
@@ -721,15 +607,7 @@ const THEMES = [
     lighting: ["venetian blind shadows", "a single streetlamp in the rain", "low-key film noir lighting", "warm smoky stage light"],
     bg: ["rain streaking down the window", "a vintage car parked on the wet street", "neon signs reflected in puddles",
       "a jazz band playing in the shadows"],
-    outfits: {
-      sfw: ["wearing a belted trench coat and fedora", "wearing a 1940s silk evening dress", "wearing a fitted wool skirt suit",
-        "wearing a sequined jazz singer gown"],
-      spicy: ["wearing a trench coat over lingerie", "wearing a slinky satin dress with a thigh slit", "wearing silk stockings and a sheer slip"],
-      nsfw: ["nude except for an open trench coat", "topless, wearing only a pencil skirt and stockings",
-        "completely nude, striped by venetian blind shadows"],
-    },
-    acc: ["a fedora", "long black gloves", "a pearl necklace", "a red umbrella"],
-    shoes: ["classic black pumps", "T-strap heels"] },
+    acc: ["a fedora", "long black gloves", "a pearl necklace", "a red umbrella"], },
 
   { id: "western", name: "Western / Cowgirl",
     kw: ["cowgirl", "western", "ranch", "farm", "rodeo", "wild west", "desert", "saloon", "texas", "barn"],
@@ -738,16 +616,7 @@ const THEMES = [
       "by a wooden fence in the countryside", "in a rustic barn with hay bales"],
     lighting: ["warm dusty sunset light", "harsh desert sun", "soft barn light through wooden slats", "an orange evening glow"],
     bg: ["horses grazing in the distance", "tumbleweeds rolling past", "red rock canyon walls", "a weathered wooden barn"],
-    outfits: {
-      sfw: ["wearing a cowboy hat, plaid shirt and jeans", "wearing a suede fringe jacket", "wearing a denim dress",
-        "wearing a western vest and leather chaps over jeans"],
-      spicy: ["wearing a tied-up plaid shirt and denim cutoffs", "wearing a cowboy hat and a denim bikini",
-        "wearing leather chaps over lace panties"],
-      nsfw: ["nude except for a cowboy hat", "topless, wearing only denim cutoffs and a cowboy hat",
-        "completely nude, lying in a hay-filled barn"],
-    },
-    acc: ["a leather gun belt", "turquoise jewelry", "a coiled lasso", "a bandana around her neck"],
-    shoes: ["cowboy boots", "suede ankle boots"] },
+    acc: ["a leather gun belt", "turquoise jewelry", "a coiled lasso", "a bandana around her neck"], },
 
   { id: "winter", name: "Winter / Snow",
     kw: ["winter", "snow", "ski", "christmas", "cabin", "holiday", "ice", "chalet", "snowy", "hot tub"],
@@ -755,16 +624,7 @@ const THEMES = [
       "in a cabin decorated for Christmas", "by a frozen lake at dusk", "in a steaming outdoor hot tub surrounded by snow"],
     lighting: ["soft snowy daylight", "a warm fireplace glow", "twinkling string lights", "cold blue twilight"],
     bg: ["snowflakes falling softly", "frost-covered pine trees", "a crackling fireplace", "twinkling Christmas lights"],
-    outfits: {
-      sfw: ["wearing a white faux fur coat and knit beanie", "wearing a cozy turtleneck sweater", "wearing a stylish ski suit",
-        "wearing a festive red velvet dress", "wearing a cable-knit sweater dress"],
-      spicy: ["wearing a red lace lingerie set with fur trim", "wearing only a chunky knit sweater and thigh-high socks",
-        "wearing a bikini in a snowy hot tub", "wearing a sexy red velvet holiday outfit"],
-      nsfw: ["nude in a steaming hot tub surrounded by snow", "completely nude on a fur rug by the fireplace",
-        "topless, wrapped loosely in a fur blanket"],
-    },
-    acc: ["a knit beanie", "fur-trimmed gloves", "a cozy scarf", "a cup of hot cocoa"],
-    shoes: ["fur-lined snow boots", "knee-high leather boots"] },
+    acc: ["a knit beanie", "fur-trimmed gloves", "a cozy scarf", "a cup of hot cocoa"], },
 
   { id: "steampunk", name: "Steampunk",
     kw: ["steampunk", "airship", "clockwork", "gears", "brass", "inventor", "goggles", "victorian industrial"],
@@ -773,16 +633,7 @@ const THEMES = [
       "in a Victorian industrial city with smokestacks", "in a clockwork tower filled with giant gears"],
     lighting: ["warm amber gaslight", "hazy sunlight through steam", "a glowing furnace light", "soft sepia-toned light"],
     bg: ["giant brass gears turning", "airships drifting across the sky", "clouds of steam billowing", "copper pipes and pressure gauges"],
-    outfits: {
-      sfw: ["wearing a leather corset over a white blouse and a long bustle skirt", "wearing a brass-buttoned aviator jacket",
-        "wearing a Victorian riding outfit with a small top hat", "wearing a lace-trimmed steampunk dress with leather straps"],
-      spicy: ["wearing a leather underbust corset and lace bloomers", "wearing a short steampunk dress with garters and stockings",
-        "wearing a brass-studded corset and tiny leather shorts"],
-      nsfw: ["nude except for brass goggles", "topless, wearing only a leather corset belt and a bustle skirt",
-        "completely nude, adorned with brass jewelry"],
-    },
-    acc: ["brass aviator goggles", "a pocket watch on a chain", "a mechanical arm brace", "a small top hat"],
-    shoes: ["lace-up leather boots", "brass-buckled knee boots"] },
+    acc: ["brass aviator goggles", "a pocket watch on a chain", "a mechanical arm brace", "a small top hat"], },
 
   { id: "festival", name: "Music Festival",
     kw: ["festival", "coachella", "concert", "rave", "edm", "boho", "music festival", "burning man"],
@@ -790,16 +641,7 @@ const THEMES = [
       "among colorful tents at a festival campground", "on a field strewn with confetti"],
     lighting: ["colorful stage lights and lasers", "a warm sunset festival glow", "UV blacklight glow", "dusty golden-hour light"],
     bg: ["a huge crowd and stage lights", "colorful festival flags waving", "confetti floating in the air", "a Ferris wheel lit up in the distance"],
-    outfits: {
-      sfw: ["wearing a crochet top and fringe shorts", "wearing a sequined bralette under an open kimono",
-        "wearing a boho maxi skirt and a bandeau top", "wearing a holographic festival bodysuit", "wearing denim cutoffs and a band tee"],
-      spicy: ["wearing a rhinestone bra top and micro shorts", "wearing a sheer mesh bodysuit over a bikini",
-        "wearing a glittering bikini top and a fringe mini skirt", "wearing a chain halter top and low-rise shorts"],
-      nsfw: ["topless with glitter covering her chest", "nude except for body paint and a flower crown",
-        "completely nude, covered in neon UV body paint"],
-    },
-    acc: ["body glitter on her cheeks", "a flower crown", "round tinted sunglasses", "layered beaded necklaces", "face gems"],
-    shoes: ["cowboy boots", "platform sneakers", "gladiator sandals"] },
+    acc: ["body glitter on her cheeks", "a flower crown", "round tinted sunglasses", "layered beaded necklaces", "face gems"], },
 
   { id: "rocker", name: "Rock / Punk",
     kw: ["rock", "punk", "grunge", "metal", "guitar", "band", "tattoo parlor", "rocker", "emo", "alt"],
@@ -809,16 +651,7 @@ const THEMES = [
     lighting: ["red and purple stage lights", "a harsh spotlight with haze", "dim neon bar lighting", "gritty fluorescent light"],
     bg: ["stacked amplifiers and tangled cables", "band posters and stickers on the walls", "smoke drifting across the stage",
       "an electric guitar leaning nearby"],
-    outfits: {
-      sfw: ["wearing a studded leather jacket, ripped band t-shirt and black jeans", "wearing a plaid mini skirt, fishnets and a band tee",
-        "wearing black leather pants and a crop top", "wearing a distressed denim vest over a black dress"],
-      spicy: ["wearing a ripped fishnet top over a black bra", "wearing a leather bustier and ripped shorts",
-        "wearing a cropped band tee with no bra and a leather mini skirt"],
-      nsfw: ["topless, wearing only ripped black jeans and a studded belt", "nude except for a leather jacket draped over her shoulders",
-        "completely nude with tattoos covering her body"],
-    },
-    acc: ["a spiked choker", "an electric guitar", "silver rings on every finger", "a chain wallet"],
-    shoes: ["combat boots", "platform creepers", "black high-top sneakers"] },
+    acc: ["a spiked choker", "an electric guitar", "silver rings on every finger", "a chain wallet"], },
 
   { id: "japan", name: "Traditional Japan",
     kw: ["kimono", "yukata", "onsen", "sakura", "cherry blossom", "kyoto", "shrine", "torii", "zen", "tea house", "geisha"],
@@ -826,15 +659,7 @@ const THEMES = [
       "in a steaming outdoor onsen hot spring", "in a zen garden with raked sand", "on a wooden bridge over a koi pond"],
     lighting: ["soft spring daylight", "warm paper lantern light", "misty morning light", "golden late-afternoon light"],
     bg: ["cherry blossom petals drifting in the air", "glowing paper lanterns", "koi fish swimming in the pond", "a pagoda in the misty distance"],
-    outfits: {
-      sfw: ["wearing an elegant silk kimono with a floral pattern", "wearing a cotton summer yukata",
-        "wearing a modern kimono-inspired dress", "wearing a haori jacket over a slip dress"],
-      spicy: ["wearing a silk kimono slipping off her shoulders", "wearing a short yukata loosely tied", "wearing a sheer silk robe"],
-      nsfw: ["nude, relaxing in a steaming hot spring", "completely nude, a silk kimono pooled at her feet",
-        "topless, an open kimono falling from her shoulders"],
-    },
-    acc: ["an ornate kanzashi hairpin", "a folding paper fan", "a red paper umbrella", "a silk obi sash"],
-    shoes: ["wooden geta sandals", "zori sandals", "barefoot"] },
+    acc: ["an ornate kanzashi hairpin", "a folding paper fan", "a red paper umbrella", "a silk obi sash"], },
 
   { id: "travel", name: "European Getaway",
     kw: ["paris", "rome", "italy", "santorini", "greece", "travel", "vacation", "europe", "riviera", "venice", "amalfi"],
@@ -843,15 +668,7 @@ const THEMES = [
     lighting: ["warm Mediterranean sunlight", "soft golden hour light", "bright summer daylight", "a romantic evening glow"],
     bg: ["blue-domed churches and the Aegean sea", "the Eiffel Tower in the distance", "terracotta rooftops",
       "bougainvillea spilling over white walls", "scooters parked along the street"],
-    outfits: {
-      sfw: ["wearing a flowing white linen dress", "wearing a striped Breton top, beret and high-waisted trousers",
-        "wearing a chic trench coat and silk scarf", "wearing a floral wrap dress and a wide-brim hat", "wearing a linen co-ord set"],
-      spicy: ["wearing a sheer white beach dress over a bikini", "wearing a silk slip dress with no bra", "wearing a backless sundress"],
-      nsfw: ["topless, sunbathing on a private terrace", "completely nude on a hotel balcony at sunrise",
-        "nude except for a silk scarf"],
-    },
-    acc: ["a woven straw bag", "oversized sunglasses", "a silk headscarf", "an espresso cup"],
-    shoes: ["leather sandals", "espadrilles", "ballet flats"] },
+    acc: ["a woven straw bag", "oversized sunglasses", "a silk headscarf", "an espresso cup"], },
 
   { id: "garage", name: "Biker / Garage",
     kw: ["motorcycle", "biker", "garage", "mechanic", "car", "racing", "race", "muscle car", "pit lane", "motorbike"],
@@ -860,430 +677,359 @@ const THEMES = [
       "beside a vintage muscle car at a gas station", "in a neon-lit motorcycle shop"],
     lighting: ["harsh garage work lights", "a warm desert sunset", "overhead fluorescent light", "neon shop signs"],
     bg: ["tools hanging on a pegboard wall", "a gleaming chrome motorcycle", "an oil-stained concrete floor", "a stack of racing tires"],
-    outfits: {
-      sfw: ["wearing a fitted leather biker jacket and jeans", "wearing mechanic coveralls tied at the waist and a tank top",
-        "wearing a racing suit unzipped to the waist over a tank top", "wearing a denim shirt and work pants"],
-      spicy: ["wearing coveralls tied at the waist and a tiny bikini top", "wearing a cropped leather jacket and denim micro shorts",
-        "wearing a leather bra top and low-rise jeans"],
-      nsfw: ["topless, wearing only mechanic coveralls tied at the waist", "nude except for a leather biker jacket",
-        "completely nude, straddling a motorcycle"],
-    },
-    acc: ["a motorcycle helmet", "aviator sunglasses", "a wrench in her hand", "fingerless leather gloves"],
-    shoes: ["leather biker boots", "work boots", "racing boots"] },
+    acc: ["a motorcycle helmet", "aviator sunglasses", "a wrench in her hand", "fingerless leather gloves"], },
 ];
 const THEME_BY_ID = Object.fromEntries([PLAIN, ...THEMES].map(t => [t.id, t]));
 
-/* ---------- More settings and signature outfits per theme, and the clothing styles the outfit mixer uses ---------- */
+/* ---------- More settings per theme ---------- */
 const THEME_MORE = {
-  none: { wear: ["casual", "elegant", "cozy"],
+  none: {
     settings: ["against a deep red backdrop", "in front of a mottled painted canvas backdrop", "in a white cyclorama studio",
-      "in front of a large window with sheer curtains"],
-    sfw: ["wearing a black blazer over a white tee", "wearing a fitted black dress"],
-    spicy: ["wearing a sheer black bodysuit", "wearing only an unbuttoned men's dress shirt"],
-    nsfw: ["nude, dramatic shadows falling across her body", "topless, wearing only high-waisted jeans"] },
-  beach: { wear: ["beach", "casual", "boho"],
+      "in front of a large window with sheer curtains"], },
+  beach: {
     settings: ["on a rocky cove with crashing waves", "in a beachside cabana with white curtains", "on a wooden pier over clear water",
-      "at a tropical waterfall pool", "at the water's edge beside a surfboard"],
-    sfw: ["wearing a crochet cover-up over a swimsuit", "wearing a ruffled off-shoulder swimsuit"],
-    spicy: ["wearing a thong bikini", "wearing a cut-out monokini"],
-    nsfw: ["nude, sand clinging to her skin", "topless, wearing only a thong bikini bottom"] },
-  fantasy: { wear: ["fantasy"],
+      "at a tropical waterfall pool", "at the water's edge beside a surfboard"], },
+  fantasy: {
     settings: ["in a moonlit elven grove", "in a dragon's treasure hoard full of gold", "in a crystal cave glowing with blue light",
-      "on a battlefield at dawn", "in a royal bathhouse with marble pillars"],
-    sfw: ["wearing a fur-trimmed huntress outfit with a leather corset", "wearing a shimmering moonlight-silver gown"],
-    spicy: ["wearing a chainmail bikini", "wearing a sheer elven slip with gold filigree"],
-    nsfw: ["nude, adorned only with gold chains and gems", "topless, wearing only a fur loincloth and arm bracers"] },
-  cyberpunk: { wear: ["scifi", "edgy", "street"],
+      "on a battlefield at dawn", "in a royal bathhouse with marble pillars"], },
+  cyberpunk: {
     settings: ["in a neon-lit ramen bar", "inside a sleek hover car at night", "in a back-alley cyber clinic",
-      "in a VR arcade glowing with screens", "in a neon tunnel beside a high-tech motorcycle"],
-    sfw: ["wearing a translucent PVC raincoat over a black bodysuit", "wearing a cropped puffer jacket and glowing cargo pants"],
-    spicy: ["wearing a neon harness over a mesh bodysuit", "wearing a vinyl mini dress and fishnets"],
-    nsfw: ["nude except for glowing neon body paint", "topless, wearing only vinyl shorts and a choker"] },
-  gothic: { wear: ["goth"],
+      "in a VR arcade glowing with screens", "in a neon tunnel beside a high-tech motorcycle"], },
+  gothic: {
     settings: ["in a moonlit rose garden behind iron gates", "in a candlelit crypt", "in an abandoned Victorian ballroom",
-      "on a foggy cliff beside a ruined abbey"],
-    sfw: ["wearing a black satin gown with a lace overlay", "wearing a burgundy velvet corset dress"],
-    spicy: ["wearing a black mesh bodysuit with lace details", "wearing a sheer black robe over lingerie"],
-    nsfw: ["nude, wearing only a black lace choker and veil", "topless, wearing only a long black lace skirt"] },
-  office: { wear: ["office", "elegant"],
+      "on a foggy cliff beside a ruined abbey"], },
+  office: {
     settings: ["in a stylish home office", "in a law library with leather-bound books", "on a rooftop terrace after work",
-      "in a modern co-working space"],
-    sfw: ["wearing a cream knit dress and a camel coat", "wearing a pinstripe vest and matching trousers"],
-    spicy: ["wearing a sheer blouse tucked into a high-waisted skirt", "wearing a pencil dress with a deep V-neck"],
-    nsfw: ["nude except for stylish glasses", "topless, wearing only tailored trousers"] },
-  fitness: { wear: ["sporty"],
-    settings: ["on a tennis court", "in a rock climbing gym", "in a bright pilates studio", "on a beach at sunrise after a run", "in a wooden sauna"],
-    sfw: ["wearing a tennis skirt and a fitted polo", "wearing a cropped tank top and yoga pants"],
-    spicy: ["wearing a tiny bikini-style workout set", "wearing a sweat-drenched sports bra and shorts"],
-    nsfw: ["nude in a steamy sauna, sweat glistening on her skin", "topless, wearing only bike shorts"] },
-  cozy: { wear: ["cozy", "casual", "lingerie"],
+      "in a modern co-working space"], },
+  fitness: {
+    settings: ["on a tennis court", "in a rock climbing gym", "in a bright pilates studio", "on a beach at sunrise after a run", "in a wooden sauna"], },
+  cozy: {
     settings: ["on a balcony with a city view at dawn", "in a bubble bath at home", "in a reading nook surrounded by books",
-      "on a fluffy rug in front of a fireplace"],
-    sfw: ["wearing a cropped cardigan and lounge pants", "wearing a cozy matching knit set"],
-    spicy: ["wearing a boyfriend shirt unbuttoned over panties", "wearing a cropped tank top and lace panties"],
-    nsfw: ["nude, wrapped loosely in a knit blanket", "topless, wearing only fuzzy socks and panties"] },
-  glamour: { wear: ["elegant"],
+      "on a fluffy rug in front of a fireplace"], },
+  glamour: {
     settings: ["in a private jet cabin", "in a five-star hotel lobby", "on a yacht party deck at night",
-      "backstage at a fashion show", "in a limousine with city lights outside"],
-    sfw: ["wearing a feathered couture gown", "wearing a satin corset gown with opera gloves"],
-    spicy: ["wearing a sheer gown covered in crystals", "wearing a metallic mini dress with a plunging back"],
-    nsfw: ["nude, draped in strings of pearls", "topless, wearing only a high-slit satin skirt"] },
-  pinup: { wear: ["vintage"],
+      "backstage at a fashion show", "in a limousine with city lights outside"], },
+  pinup: {
     settings: ["on a 1950s beach boardwalk", "in a retro kitchen with pastel appliances", "next to a vintage motorcycle",
-      "on an old airfield beside a propeller plane", "at a retro soda fountain"],
-    sfw: ["wearing a red halter swimsuit with white polka dots", "wearing cigarette pants and a cropped sweater"],
-    spicy: ["wearing a sheer robe over vintage lingerie", "wearing a tiny vintage bikini"],
-    nsfw: ["topless, holding a feather fan", "nude, posing on a vintage chaise"] },
-  nature: { wear: ["boho", "casual"],
+      "on an old airfield beside a propeller plane", "at a retro soda fountain"], },
+  nature: {
     settings: ["in a sunflower field at golden hour", "on a mossy rock beside a stream", "in a bamboo forest",
-      "on a mountain summit above the clouds", "in a wildflower meadow at dusk"],
-    sfw: ["wearing a linen jumpsuit", "wearing a white cotton sundress and a cardigan"],
-    spicy: ["wearing a damp sheer slip by the water", "wearing denim cutoffs and a tiny crochet top"],
-    nsfw: ["nude, covered only by her long hair", "topless, wearing only a linen skirt"] },
-  scifi: { wear: ["scifi"],
+      "on a mountain summit above the clouds", "in a wildflower meadow at dusk"], },
+  scifi: {
     settings: ["in a hydroponic garden aboard a starship", "on a lunar base overlooking Earth", "inside a cryo-sleep chamber",
-      "in a neon alien marketplace", "on a desert planet among ancient alien ruins"],
-    sfw: ["wearing a sleek silver jumpsuit", "wearing an explorer suit with glowing seams"],
-    spicy: ["wearing a translucent space suit over a bikini", "wearing a cut-out chrome bodysuit"],
-    nsfw: ["nude, stepping out of a cryo-sleep pod", "topless, wearing only a glowing tech harness and shorts"] },
-  street: { wear: ["street", "casual", "edgy"],
+      "in a neon alien marketplace", "on a desert planet among ancient alien ruins"], },
+  street: {
     settings: ["on a basketball court behind a chain-link fence", "in a laundromat at night", "on a fire escape above the street",
-      "outside a corner store with neon signs", "in a concrete parking garage"],
-    sfw: ["wearing a tracksuit and a crop top", "wearing an oversized denim jacket and bike shorts"],
-    spicy: ["wearing a micro mini skirt and a cropped hoodie", "wearing low-rise cargo pants and a bralette"],
-    nsfw: ["topless, wearing only cargo pants and a chain belt", "nude except for an oversized hoodie hanging open"] },
-  boudoir: { wear: ["lingerie", "elegant"],
+      "outside a corner store with neon signs", "in a concrete parking garage"], },
+  boudoir: {
     settings: ["on a four-poster bed with velvet curtains", "in a sunlit loft with rumpled sheets", "on a fur rug by a fireplace",
-      "in a candlelit Parisian hotel room"],
-    sfw: ["wearing a lace-trimmed silk nightgown", "wearing a satin pajama set"],
-    spicy: ["wearing a strappy black lingerie set", "wearing a sheer kimono robe over lingerie"],
-    nsfw: ["nude, partly wrapped in silk sheets", "topless, wearing only a garter belt and stockings"] },
-  noir: { wear: ["vintage", "elegant"],
-    settings: ["in a vintage train sleeper car", "on a fire escape in the rain", "in a dim cigar lounge", "at an old bar under a single spotlight"],
-    sfw: ["wearing a velvet evening gown and a fur stole", "wearing a satin blouse and high-waisted trousers"],
-    spicy: ["wearing a silk slip and a fur stole", "wearing a lace bodysuit under an open trench coat"],
-    nsfw: ["nude, lit by a single spotlight", "topless, wearing only silk stockings and a garter belt"] },
-  western: { wear: ["western", "casual"],
+      "in a candlelit Parisian hotel room"], },
+  noir: {
+    settings: ["in a vintage train sleeper car", "on a fire escape in the rain", "in a dim cigar lounge", "at an old bar under a single spotlight"], },
+  western: {
     settings: ["at a rodeo arena", "by a campfire under the stars", "on the porch of an old farmhouse",
-      "by a dirt road through a sunflower field", "on an open prairie at golden hour"],
-    sfw: ["wearing a fringe vest and a denim skirt", "wearing a western-style blouse and bootcut jeans"],
-    spicy: ["wearing a bandana bikini top and denim cutoffs", "wearing an unbuttoned denim shirt and a lace bralette"],
-    nsfw: ["nude except for a bandana around her neck", "topless, wearing only chaps and lace panties"] },
-  winter: { wear: ["winter", "cozy"],
+      "by a dirt road through a sunflower field", "on an open prairie at golden hour"], },
+  winter: {
     settings: ["in an ice hotel with glowing blue walls", "in a chalet with huge windows over the mountains",
-      "on a frozen lake under the northern lights", "at a Christmas market with glowing stalls"],
-    sfw: ["wearing a fitted white ski jacket and leggings", "wearing a long wool coat and a cashmere scarf"],
-    spicy: ["wearing a fur-trimmed bikini", "wearing an oversized sweater and lace panties"],
-    nsfw: ["nude in a wooden sauna with snow outside the window", "topless, wearing only fur-trimmed panties and a beanie"] },
-  steampunk: { wear: ["steampunk", "vintage"],
+      "on a frozen lake under the northern lights", "at a Christmas market with glowing stalls"], },
+  steampunk: {
     settings: ["in a Victorian train station full of brass clocks", "in an alchemist's laboratory", "on a rooftop among smoking chimneys",
-      "in the engine room of an airship"],
-    sfw: ["wearing a pinstripe waistcoat and a long leather skirt", "wearing an aviator jumpsuit with brass buckles"],
-    spicy: ["wearing a corset, garters and a short bustle skirt", "wearing a lace-trimmed chemise and a leather harness"],
-    nsfw: ["nude except for leather gloves and goggles", "topless, wearing only a corset belt and stockings"] },
-  festival: { wear: ["boho", "street", "beach"],
+      "in the engine room of an airship"], },
+  festival: {
     settings: ["at a glittering silent disco", "at a beach rave at sunrise", "inside a psychedelic art installation",
-      "on a festival hill overlooking the main stage"],
-    sfw: ["wearing a sequined romper", "wearing a mirror-ball crop top and a mini skirt"],
-    spicy: ["wearing a rhinestone harness over a bikini", "wearing a glitter-covered micro bikini"],
-    nsfw: ["topless, glitter painted across her bare chest", "nude except for a fringe belt and body jewels"] },
-  rocker: { wear: ["edgy", "goth", "street"],
-    settings: ["in a recording studio", "on a tour bus", "in a crowded mosh pit", "at an underground punk show"],
-    sfw: ["wearing a band tee dress and a studded belt", "wearing a leather corset and plaid pants"],
-    spicy: ["wearing a leather harness over a black bra", "wearing fishnets and a leather micro skirt"],
-    nsfw: ["topless, an electric guitar slung across her body", "nude except for a studded leather harness"] },
-  japan: { wear: ["japan"],
+      "on a festival hill overlooking the main stage"], },
+  rocker: {
+    settings: ["in a recording studio", "on a tour bus", "in a crowded mosh pit", "at an underground punk show"], },
+  japan: {
     settings: ["in a bamboo grove", "in a ryokan room with tatami mats", "at a summer festival lit by lanterns",
-      "beside a Zen temple pond", "on a bridge under red maple trees in autumn"],
-    sfw: ["wearing a summer yukata with a goldfish pattern", "wearing a layered silk kimono with a wide obi"],
-    spicy: ["wearing a silk yukata open at the thigh", "wearing a thin cotton yukata slipping off one shoulder"],
-    nsfw: ["nude in a wooden onsen tub", "topless, a yukata loose around her waist"] },
-  travel: { wear: ["casual", "elegant", "beach", "boho"],
+      "beside a Zen temple pond", "on a bridge under red maple trees in autumn"], },
+  travel: {
     settings: ["on a yacht off the Amalfi coast", "on a rooftop in Barcelona at sunset", "in a lemon grove in Sorrento",
-      "in a Paris hotel room with a balcony", "on the Spanish Steps in Rome"],
-    sfw: ["wearing a red sundress and a straw hat", "wearing a linen shirt dress and a silk headscarf"],
-    spicy: ["wearing a crochet bikini and a sheer sarong", "wearing a silk camisole and a tiny skirt"],
-    nsfw: ["nude, wrapped in white hotel sheets", "topless, wearing only a silk sarong"] },
-  garage: { wear: ["biker", "edgy", "casual"],
+      "in a Paris hotel room with a balcony", "on the Spanish Steps in Rome"], },
+  garage: {
     settings: ["in a classic car restoration shop", "at a drag strip at night", "beside a vintage muscle car with its hood up",
-      "at a desert motel with motorcycles parked outside"],
-    sfw: ["wearing a fitted racing jacket and leather pants", "wearing a cropped work shirt and high-waisted jeans"],
-    spicy: ["wearing a grease-smudged tank top and tiny denim shorts", "wearing an unzipped racing suit and a sports bra"],
-    nsfw: ["nude except for a racing jacket slipping off her shoulders", "topless, wearing only a racing suit tied at the waist"] },
+      "at a desert motel with motorcycles parked outside"], },
 };
 for (const t of [PLAIN, ...THEMES]) {
   const m = THEME_MORE[t.id];
-  if (!m) continue;
-  t.wear = m.wear;
-  t.settings.push(...m.settings);
-  for (const lv of ["sfw", "spicy", "nsfw"]) if (m[lv]) t.outfits[lv].push(...m[lv]);
+  if (m) t.settings.push(...m.settings);
 }
-THEME_BY_ID.glamour.wear.push("party");
-THEME_BY_ID.cyberpunk.wear.push("latex");
-THEME_BY_ID.gothic.wear.push("latex");
-THEME_BY_ID.boudoir.wear.push("latex", "bridal");
-THEME_BY_ID.festival.wear.push("party");
 
-/* Explicit outfits for the fixed lists: everything off or pulled aside. Each theme also keeps its fully nude NSFW outfits. */
-const EXPLICIT_PRESETS = ["completely naked", "naked except for thigh-high stockings and heels",
-  "wearing only an open-cup lace bra and crotchless panties, her breasts and pussy exposed", "naked except for a leather harness",
-  "with her panties pulled down to her knees and her top pushed up over her bare breasts, her pussy exposed",
-  "wearing only an unbuttoned shirt hanging open with nothing underneath, fully exposed", "naked except for a garter belt and stockings",
-  "nude under a completely see-through robe, nipples and pussy clearly visible", "naked except for a delicate body chain",
-  "with her lingerie pulled aside, her breasts and pussy exposed"];
-for (const t of [PLAIN, ...THEMES])
-  t.outfits.explicit = [...new Set([...t.outfits.nsfw.filter(o => /^(completely nude|nude except|naked)/.test(o)), ...EXPLICIT_PRESETS])];
-
-/* ---------- Outfit mixer: clothing pieces by kind, level and style. {c} = random color, {c:a|b} = one of those. ---------- */
+/* ---------- Clothing pieces by kind and content level. {c} = random color or print, {c:a|b} = one of those. ---------- */
 const COLORS = ["black", "white", "ivory", "cream", "red", "crimson", "burgundy", "wine-red", "emerald green", "sage green",
   "olive", "navy", "royal blue", "powder blue", "teal", "blush pink", "hot pink", "lavender", "plum", "mustard yellow",
   "burnt orange", "champagne", "gold", "silver", "chocolate brown", "camel", "charcoal gray", "dusty rose", "coral", "mint green"];
+/* Prints sometimes replace a plain color (not on leather, latex, sequins and other finishes that don't take a print). */
+const PRINTS = ["leopard print", "zebra print", "snakeskin print", "floral", "striped", "pinstriped", "houndstooth", "tie-dye", "camo",
+  "polka dot", "paisley", "abstract print"];
+const NO_PRINT = /leather|latex|vinyl|PVC|sequin|metallic|chrome|holographic|denim|fishnet|mesh|chainmail|rhinestone|fur|glowing|velvet|satin|silk|lace|sheer/;
 const SHEER = ["mesh bodysuit", "lace bodysuit", "chiffon slip dress", "lace robe", "tulle gown"];
 const WARDROBE = [];
-const W = (kind, lv, styles, items) => items.forEach(t => WARDROBE.push({ kind, lv, styles: styles.split(" "), t }));
+const W = (kind, lv, items) => items.forEach(t => {
+  if (!WARDROBE.some(g => g.kind === kind && g.lv === lv && g.t === t)) WARDROBE.push({ kind, lv, t });
+});
 
-W("top", "sfw", "casual", ["a {c} fitted t-shirt", "a {c} ribbed tank top", "a {c} cropped cardigan", "a {c:white|light blue|pinstriped} button-up shirt",
+W("top", "sfw", ["a {c} fitted t-shirt", "a {c} ribbed tank top", "a {c} cropped cardigan", "a {c:white|light blue|pinstriped} button-up shirt",
   "a {c} off-the-shoulder top", "a {c} knit sweater", "a {c} camisole", "a {c} wrap top", "a {c} puff-sleeve blouse", "a {c} square-neck top"]);
-W("top", "sfw", "elegant", ["a {c} silk blouse", "a {c} satin camisole", "a {c} lace-trimmed blouse", "a {c} one-shoulder top",
+W("top", "sfw", ["a {c} silk blouse", "a {c} satin camisole", "a {c} lace-trimmed blouse", "a {c} one-shoulder top",
   "a {c} structured corset top", "a {c} draped halter top"]);
-W("top", "sfw", "office", ["a crisp {c:white|ivory|pale blue} blouse", "a {c} fitted turtleneck", "a {c} silk shell top", "a {c} bow-neck blouse"]);
-W("top", "sfw", "sporty", ["a {c} sports bra", "a {c} racerback tank top", "a {c} cropped hoodie", "a {c} long-sleeve compression top", "a {c} zip-front sports top"]);
-W("top", "sfw", "cozy", ["an oversized {c} knit sweater", "a {c} cashmere cardigan", "an oversized {c} hoodie", "a {c} waffle-knit henley", "a {c} chunky turtleneck"]);
-W("top", "sfw", "street", ["a {c} crop top", "an oversized {c} graphic tee", "a {c} tube top", "a {c} mesh long-sleeve top", "a {c} cropped hoodie", "a {c} fitted cropped tee"]);
-W("top", "sfw", "edgy", ["a ripped {c:black|charcoal gray|white} band t-shirt", "a {c:black|burgundy} lace-up corset top", "a {c:black} fishnet long-sleeve top",
+W("top", "sfw", ["a crisp {c:white|ivory|pale blue} blouse", "a {c} fitted turtleneck", "a {c} silk shell top", "a {c} bow-neck blouse"]);
+W("top", "sfw", ["a {c} sports bra", "a {c} racerback tank top", "a {c} cropped hoodie", "a {c} long-sleeve compression top", "a {c} zip-front sports top"]);
+W("top", "sfw", ["an oversized {c} knit sweater", "a {c} cashmere cardigan", "an oversized {c} hoodie", "a {c} waffle-knit henley", "a {c} chunky turtleneck"]);
+W("top", "sfw", ["a {c} crop top", "an oversized {c} graphic tee", "a {c} tube top", "a {c} mesh long-sleeve top", "a {c} cropped hoodie", "a {c} fitted cropped tee"]);
+W("top", "sfw", ["a ripped {c:black|charcoal gray|white} band t-shirt", "a {c:black|burgundy} lace-up corset top", "a {c:black} fishnet long-sleeve top",
   "a {c:black|red} leather bustier", "a {c:black} cropped tank top held with safety pins"]);
-W("top", "sfw", "goth", ["a {c:black|deep purple|burgundy} velvet corset top", "a {c:black} lace high-neck blouse", "a {c:black} sheer-sleeved lace top",
+W("top", "sfw", ["a {c:black|deep purple|burgundy} velvet corset top", "a {c:black} lace high-neck blouse", "a {c:black} sheer-sleeved lace top",
   "a {c:black|burgundy} ruffled Victorian blouse"]);
-W("top", "sfw", "vintage", ["a {c:red|white|navy} gingham shirt tied at the waist", "a {c} polka dot halter top", "a {c:cream|white} peasant blouse",
+W("top", "sfw", ["a {c} polka dot halter top", "a {c:cream|white} peasant blouse",
   "a fitted {c} 1940s sweater", "a {c} cropped twinset cardigan"]);
-W("top", "sfw", "fantasy", ["an embroidered {c} tunic", "a {c} leather bodice", "a {c:silver|gold} filigree chest piece",
+W("top", "sfw", ["an embroidered {c} tunic", "a {c} leather bodice", "a {c:silver|gold} filigree chest piece",
   "a flowing {c} silk blouse with bell sleeves", "a {c} laced corset bodice over a linen chemise"]);
-W("top", "sfw", "scifi", ["a {c:silver|white|black} metallic crop top", "a {c} holographic top", "a high-collar {c:black|white} techwear top",
+W("top", "sfw", ["a {c:silver|white|black} metallic crop top", "a {c} holographic top", "a high-collar {c:black|white} techwear top",
   "a glowing {c:neon pink|cyan|electric blue} mesh top", "a {c:white|black} armored chest plate"]);
-W("top", "sfw", "western", ["a {c:red|blue|green} plaid flannel shirt", "a {c:white|cream} lace-trimmed prairie blouse", "a {c:blue|light-wash} denim shirt",
+W("top", "sfw", ["a {c:red|blue|green} plaid flannel shirt", "a {c:white|cream} lace-trimmed prairie blouse", "a {c:blue|light-wash} denim shirt",
   "a {c:tan|brown} suede fringe top", "a {c} western shirt with pearl snaps"]);
-W("top", "sfw", "boho", ["a {c:white|cream|rust} crochet top", "an embroidered {c:white|cream} peasant top", "a {c} bandeau top",
+W("top", "sfw", ["a {c:white|cream|rust} crochet top", "an embroidered {c:white|cream} peasant top", "a {c} bandeau top",
   "a flowy {c} kimono-sleeve top", "a {c} tie-front blouse"]);
-W("top", "sfw", "winter", ["a chunky {c:cream|red|gray} cable-knit sweater", "a {c} fuzzy turtleneck sweater", "a {c} fair isle sweater", "a {c} thermal henley"]);
-W("top", "sfw", "japan", ["a {c} kimono-style wrap top", "a {c} silk blouse with a mandarin collar"]);
-W("top", "sfw", "steampunk", ["a {c:cream|white} ruffled Victorian blouse", "a {c:brown|black|burgundy} leather corset over a white blouse",
+W("top", "sfw", ["a chunky {c:cream|red|gray} cable-knit sweater", "a {c} fuzzy turtleneck sweater", "a {c} fair isle sweater", "a {c} thermal henley"]);
+W("top", "sfw", ["a {c} kimono-style wrap top", "a {c} silk blouse with a mandarin collar"]);
+W("top", "sfw", ["a {c:cream|white} ruffled Victorian blouse", "a {c:brown|black|burgundy} leather corset over a white blouse",
   "a {c} pinstripe waistcoat over a blouse"]);
-W("top", "sfw", "biker", ["a {c:white|black|gray} ribbed tank top", "a {c:black|gray} fitted henley", "a {c} grease-smudged work shirt"]);
-W("top", "sfw", "beach", ["a {c} bikini top", "a {c} crochet bikini top", "a {c} linen crop top", "a {c} ruffled bandeau bikini top"]);
-W("top", "sfw", "lingerie", ["a {c} silk camisole", "a {c} satin pajama top"]);
+W("top", "sfw", ["a {c:white|black|gray} ribbed tank top", "a {c:black|gray} fitted henley", "a {c} grease-smudged work shirt"]);
+W("top", "sfw", ["a {c} bikini top", "a {c} crochet bikini top", "a {c} linen crop top", "a {c} ruffled bandeau bikini top"]);
+W("top", "sfw", ["a {c} silk camisole", "a {c} satin pajama top"]);
 
-W("top", "spicy", "casual", ["a {c} lace bralette", "a sheer {c} mesh top", "a tiny {c} crop top", "an unbuttoned {c:white|black|light blue} shirt over a lace bra",
+W("top", "spicy", ["a {c} lace bralette", "a sheer {c} mesh top", "a tiny {c} crop top", "an unbuttoned {c:white|black|light blue} shirt over a lace bra",
   "a {c} cut-out top", "a {c} backless halter top", "a {c} strapless bandeau"]);
-W("top", "spicy", "elegant office", ["a sheer {c} silk blouse with a lace bra visible underneath", "an unbuttoned {c} blouse showing cleavage",
+W("top", "spicy", ["a sheer {c} silk blouse with a lace bra visible underneath", "an unbuttoned {c} blouse showing cleavage",
   "a {c} plunging corset top", "a {c} satin bra top"]);
-W("top", "spicy", "lingerie", ["a {c} lace balconette bra", "a sheer {c} triangle bra", "a {c} satin push-up bra", "a {c} strappy bralette"]);
-W("top", "spicy", "beach", ["a tiny {c} string bikini top", "a {c} micro bikini top", "a wet, see-through {c:white} t-shirt over a bikini top"]);
-W("top", "spicy", "edgy", ["a ripped fishnet top over a {c:black|red} bra", "a {c:black} leather bra top", "a cropped band tee with nothing underneath"]);
-W("top", "spicy", "scifi", ["a {c} latex crop top", "a holographic bra top", "a {c:silver|black} chrome bralette"]);
-W("top", "spicy", "sporty", ["a tiny {c} sports bra", "a sweat-soaked {c} crop top", "a sheer {c} mesh sports top"]);
-W("top", "spicy", "cozy", ["an oversized {c} sweater slipping off one shoulder", "a {c} satin camisole with thin straps", "an oversized {c} t-shirt with nothing underneath"]);
-W("top", "spicy", "goth", ["a {c:black} lace bralette", "a {c:black|burgundy} underbust corset over a sheer top", "a {c:black} sheer mesh top"]);
-W("top", "spicy", "vintage", ["a {c} satin bullet bra", "a knotted {c} gingham crop top", "a {c} vintage lace bra"]);
-W("top", "spicy", "western", ["a {c:red|blue} plaid shirt tied up under her chest", "a {c:blue} denim bikini top", "an unbuttoned {c} western shirt over a lace bra"]);
-W("top", "spicy", "boho", ["a {c} crochet bralette", "a rhinestone bra top", "a {c} fringe bikini top"]);
-W("top", "spicy", "fantasy", ["a jeweled {c:gold|silver} bra top", "a revealing {c} leather bodice", "a {c:gold|silver} chainmail bikini top"]);
-W("top", "spicy", "winter", ["a {c:red|white} velvet bralette with fur trim", "an oversized {c} knit sweater with nothing underneath"]);
-W("top", "spicy", "steampunk", ["a brass-studded leather corset over a lace bra", "a {c} lace-trimmed chemise"]);
-W("top", "spicy", "biker", ["a {c:black} leather bra top", "a cropped {c:white} tank top with no bra"]);
-W("top", "spicy", "japan", ["a {c} silk wrap top slipping off her shoulders"]);
-W("top", "spicy", "street", ["a tiny {c} tube top", "a {c} mesh crop top over a bralette"]);
+W("top", "spicy", ["a {c} lace balconette bra", "a sheer {c} triangle bra", "a {c} satin push-up bra", "a {c} strappy bralette"]);
+W("top", "spicy", ["a tiny {c} string bikini top", "a {c} micro bikini top", "a wet, see-through {c:white} t-shirt over a bikini top"]);
+W("top", "spicy", ["a ripped fishnet top over a {c:black|red} bra", "a {c:black} leather bra top", "a cropped band tee with nothing underneath"]);
+W("top", "spicy", ["a {c} latex crop top", "a holographic bra top", "a {c:silver|black} chrome bralette"]);
+W("top", "spicy", ["a tiny {c} sports bra", "a sweat-soaked {c} crop top", "a sheer {c} mesh sports top"]);
+W("top", "spicy", ["an oversized {c} sweater slipping off one shoulder", "a {c} satin camisole with thin straps", "an oversized {c} t-shirt with nothing underneath"]);
+W("top", "spicy", ["a {c:black} lace bralette", "a {c:black|burgundy} underbust corset over a sheer top", "a {c:black} sheer mesh top"]);
+W("top", "spicy", ["a {c} satin bullet bra", "a {c} vintage lace bra"]);
+W("top", "spicy", ["a {c:red|blue} plaid shirt tied up under her chest", "a {c:blue} denim bikini top", "an unbuttoned {c} western shirt over a lace bra"]);
+W("top", "spicy", ["a {c} crochet bralette", "a rhinestone bra top", "a {c} fringe bikini top"]);
+W("top", "spicy", ["a jeweled {c:gold|silver} bra top", "a revealing {c} leather bodice", "a {c:gold|silver} chainmail bikini top"]);
+W("top", "spicy", ["a {c:red|white} velvet bralette with fur trim", "an oversized {c} knit sweater with nothing underneath"]);
+W("top", "spicy", ["a brass-studded leather corset over a lace bra", "a {c} lace-trimmed chemise"]);
+W("top", "spicy", ["a {c:black} leather bra top", "a cropped {c:white} tank top with no bra"]);
+W("top", "spicy", ["a {c} silk wrap top slipping off her shoulders"]);
+W("top", "spicy", ["a tiny {c} tube top", "a {c} mesh crop top over a bralette"]);
 
-W("bottom", "sfw", "casual", ["{c:blue|light-wash|black} high-waisted jeans", "{c:blue|white|black} denim shorts", "a {c} pleated midi skirt",
+W("bottom", "sfw", ["{c:blue|light-wash|black} high-waisted jeans", "{c:blue|white|black} denim shorts", "a {c} pleated midi skirt",
   "{c} wide-leg linen trousers", "a {c} denim mini skirt", "{c} cargo pants", "a {c} slip skirt"]);
-W("bottom", "sfw", "elegant", ["a {c} satin midi skirt", "{c} tailored wide-leg trousers", "a {c} silk maxi skirt", "a {c} sequined pencil skirt"]);
-W("bottom", "sfw", "office", ["a {c:black|charcoal gray|navy} pencil skirt", "{c:black|camel|charcoal gray} tailored trousers", "a {c} pleated midi skirt", "{c} cigarette pants"]);
-W("bottom", "sfw", "sporty", ["{c} high-waisted leggings", "{c} running shorts", "{c} bike shorts", "{c} joggers", "a {c} pleated tennis skirt"]);
-W("bottom", "sfw", "cozy", ["{c} pajama shorts", "{c} soft lounge pants", "{c} knit shorts", "{c} flannel pajama pants"]);
-W("bottom", "sfw", "street", ["baggy {c:black|khaki|olive} cargo pants", "{c} bike shorts", "a {c} pleated mini skirt", "low-rise {c:light-wash|black} baggy jeans", "{c} track pants"]);
-W("bottom", "sfw", "edgy", ["ripped {c:black} skinny jeans", "a {c:red|green} plaid mini skirt", "{c:black} leather pants", "a {c:black} studded mini skirt", "{c:red} tartan pants"]);
-W("bottom", "sfw", "goth", ["a long {c:black} layered lace skirt", "a {c:black} velvet maxi skirt", "{c:black} lace-up leather pants", "a {c:black} tulle midi skirt"]);
-W("bottom", "sfw", "vintage", ["{c} high-waisted sailor shorts", "a {c} full circle skirt", "{c} high-waisted capri pants", "a {c} pencil skirt with a back seam"]);
-W("bottom", "sfw", "fantasy", ["{c} leather leggings", "a flowing {c} split skirt", "a {c} layered battle skirt", "a {c} velvet riding skirt"]);
-W("bottom", "sfw", "scifi", ["{c:black|white|silver} glossy leggings", "a {c:silver|black} metallic mini skirt", "{c} techwear cargo pants with straps"]);
-W("bottom", "sfw", "western", ["{c:blue|faded} bootcut jeans", "{c:blue|white} denim cutoffs", "a {c:tan|brown} suede fringe skirt", "leather chaps over {c:blue} jeans"]);
-W("bottom", "sfw", "boho", ["{c} fringe shorts", "a flowing {c} tiered maxi skirt", "{c:white|cream} crochet shorts", "{c} palazzo pants"]);
-W("bottom", "sfw", "winter", ["{c} fleece-lined leggings", "{c} ski pants", "a {c} wool mini skirt", "{c} corduroy trousers"]);
-W("bottom", "sfw", "beach", ["{c} bikini bottoms", "{c:blue|white} denim cutoffs", "a {c} sarong tied at the hip", "{c} linen shorts"]);
-W("bottom", "sfw", "japan", ["{c} hakama trousers", "a {c} pleated silk skirt"]);
-W("bottom", "sfw", "steampunk", ["a {c:brown|black|burgundy} bustle skirt", "{c:brown|tan} jodhpurs", "a {c} long leather skirt"]);
-W("bottom", "sfw", "biker", ["{c:black} leather pants", "{c} ripped jeans", "{c:faded} denim shorts", "{c} cargo work pants"]);
-W("bottom", "sfw", "lingerie", ["{c} satin pajama pants", "{c} silk shorts"]);
+W("bottom", "sfw", ["a {c} satin midi skirt", "{c} tailored wide-leg trousers", "a {c} silk maxi skirt", "a {c} sequined pencil skirt"]);
+W("bottom", "sfw", ["a {c:black|charcoal gray|navy} pencil skirt", "{c:black|camel|charcoal gray} tailored trousers", "a {c} pleated midi skirt", "{c} cigarette pants"]);
+W("bottom", "sfw", ["{c} high-waisted leggings", "{c} running shorts", "{c} bike shorts", "{c} joggers"]);
+W("bottom", "sfw", ["{c} pajama shorts", "{c} soft lounge pants", "{c} knit shorts", "{c} flannel pajama pants"]);
+W("bottom", "sfw", ["baggy {c:black|khaki|olive} cargo pants", "{c} bike shorts", "low-rise {c:light-wash|black} baggy jeans", "{c} track pants"]);
+W("bottom", "sfw", ["ripped {c:black} skinny jeans", "{c:black} leather pants", "a {c:black} studded mini skirt", "{c:red} tartan pants"]);
+W("bottom", "sfw", ["a long {c:black} layered lace skirt", "a {c:black} velvet maxi skirt", "{c:black} lace-up leather pants", "a {c:black} tulle midi skirt"]);
+W("bottom", "sfw", ["{c} high-waisted sailor shorts", "a {c} full circle skirt", "{c} high-waisted capri pants", "a {c} pencil skirt with a back seam"]);
+W("bottom", "sfw", ["{c} leather leggings", "a flowing {c} split skirt", "a {c} layered battle skirt", "a {c} velvet riding skirt"]);
+W("bottom", "sfw", ["{c:black|white|silver} glossy leggings", "a {c:silver|black} metallic mini skirt", "{c} techwear cargo pants with straps"]);
+W("bottom", "sfw", ["{c:blue|faded} bootcut jeans", "{c:blue|white} denim cutoffs", "a {c:tan|brown} suede fringe skirt", "leather chaps over {c:blue} jeans"]);
+W("bottom", "sfw", ["{c} fringe shorts", "a flowing {c} tiered maxi skirt", "{c:white|cream} crochet shorts", "{c} palazzo pants"]);
+W("bottom", "sfw", ["{c} fleece-lined leggings", "{c} ski pants", "a {c} wool mini skirt", "{c} corduroy trousers"]);
+W("bottom", "sfw", ["{c} bikini bottoms", "{c:blue|white} denim cutoffs", "a {c} sarong tied at the hip", "{c} linen shorts"]);
+W("bottom", "sfw", ["{c} hakama trousers", "a {c} pleated silk skirt"]);
+W("bottom", "sfw", ["a {c:brown|black|burgundy} bustle skirt", "{c:brown|tan} jodhpurs", "a {c} long leather skirt"]);
+W("bottom", "sfw", ["{c:black} leather pants", "{c} ripped jeans", "{c:faded} denim shorts", "{c} cargo work pants"]);
+W("bottom", "sfw", ["{c} satin pajama pants", "{c} silk shorts"]);
 
-W("bottom", "spicy", "casual", ["{c} lace panties", "a tiny {c} mini skirt", "{c} booty shorts", "a {c} thong", "{c} high-cut briefs", "low-rise {c} micro shorts"]);
-W("bottom", "spicy", "beach", ["{c} string bikini bottoms", "a {c} thong bikini bottom", "a sheer {c} sarong"]);
-W("bottom", "spicy", "lingerie", ["{c} lace panties", "a {c} lace thong", "{c} satin tap shorts", "{c} lace panties and a garter belt"]);
-W("bottom", "spicy", "edgy", ["ripped {c:black} denim micro shorts", "a {c:black} leather mini skirt", "a {c:red} plaid micro skirt"]);
-W("bottom", "spicy", "sporty", ["tiny {c} booty shorts", "sheer {c} leggings"]);
-W("bottom", "spicy", "street", ["low-rise {c} micro shorts", "a {c} micro mini skirt"]);
-W("bottom", "spicy", "office elegant", ["a {c} skin-tight pencil skirt with a high slit", "a {c} satin mini skirt"]);
-W("bottom", "spicy", "cozy", ["{c} lace sleep shorts", "{c} cotton panties"]);
-W("bottom", "spicy", "goth", ["{c:black} lace panties with a garter belt", "a {c:black} latex mini skirt"]);
-W("bottom", "spicy", "vintage", ["{c} high-waisted retro panties", "tiny {c} sailor shorts"]);
-W("bottom", "spicy", "western", ["{c:blue} denim micro cutoffs", "leather chaps over {c} lace panties"]);
-W("bottom", "spicy", "boho", ["a {c} fringe micro skirt", "{c} crochet bikini bottoms"]);
-W("bottom", "spicy", "fantasy", ["a jeweled {c:gold|silver} loincloth", "a {c} silk loincloth skirt"]);
-W("bottom", "spicy", "scifi", ["{c:silver|black} latex micro shorts", "a {c} holographic micro skirt"]);
-W("bottom", "spicy", "winter", ["{c:red} velvet shorts with fur trim"]);
-W("bottom", "spicy", "steampunk", ["{c} lace bloomers", "tiny {c:brown|black} leather shorts"]);
-W("bottom", "spicy", "biker", ["{c} denim micro shorts", "low-rise {c:black} leather shorts"]);
-W("bottom", "spicy", "japan", ["a {c} silk wrap skirt slit to the hip"]);
+W("bottom", "spicy", ["{c} lace panties", "a tiny {c} mini skirt", "{c} booty shorts", "a {c} thong", "{c} high-cut briefs", "low-rise {c} micro shorts"]);
+W("bottom", "spicy", ["{c} string bikini bottoms", "a {c} thong bikini bottom", "a sheer {c} sarong"]);
+W("bottom", "spicy", ["{c} lace panties", "a {c} lace thong", "{c} satin tap shorts", "{c} lace panties and a garter belt"]);
+W("bottom", "spicy", ["ripped {c:black} denim micro shorts", "a {c:black} leather mini skirt"]);
+W("bottom", "spicy", ["tiny {c} booty shorts", "sheer {c} leggings"]);
+W("bottom", "spicy", ["low-rise {c} micro shorts", "a {c} micro mini skirt"]);
+W("bottom", "spicy", ["a {c} skin-tight pencil skirt with a high slit", "a {c} satin mini skirt"]);
+W("bottom", "spicy", ["{c} lace sleep shorts", "{c} cotton panties"]);
+W("bottom", "spicy", ["{c:black} lace panties with a garter belt", "a {c:black} latex mini skirt"]);
+W("bottom", "spicy", ["{c} high-waisted retro panties", "tiny {c} sailor shorts"]);
+W("bottom", "spicy", ["{c:blue} denim micro cutoffs", "leather chaps over {c} lace panties"]);
+W("bottom", "spicy", ["a {c} fringe micro skirt", "{c} crochet bikini bottoms"]);
+W("bottom", "spicy", ["a jeweled {c:gold|silver} loincloth", "a {c} silk loincloth skirt"]);
+W("bottom", "spicy", ["{c:silver|black} latex micro shorts", "a {c} holographic micro skirt"]);
+W("bottom", "spicy", ["{c:red} velvet shorts with fur trim"]);
+W("bottom", "spicy", ["{c} lace bloomers", "tiny {c:brown|black} leather shorts"]);
+W("bottom", "spicy", ["{c} denim micro shorts", "low-rise {c:black} leather shorts"]);
+W("bottom", "spicy", ["a {c} silk wrap skirt slit to the hip"]);
 
-W("dress", "sfw", "casual", ["a {c} slip dress", "a {c} sundress", "a {c} knit midi dress", "a {c} wrap dress", "a {c} denim dress", "a floral {c} tea dress", "a {c} shirt dress"]);
-W("dress", "sfw", "elegant", ["a {c} satin evening gown with a high slit", "a {c} sequined gown", "a {c} velvet cocktail dress", "a {c} silk bias-cut gown",
+W("dress", "sfw", ["a {c} slip dress", "a {c} sundress", "a {c} knit midi dress", "a {c} wrap dress", "a {c} denim dress", "a floral {c} tea dress", "a {c} shirt dress"]);
+W("dress", "sfw", ["a {c} satin evening gown with a high slit", "a {c} sequined gown", "a {c} velvet cocktail dress", "a {c} silk bias-cut gown",
   "a {c} one-shoulder gown", "a little {c:black|red} dress", "a {c} off-the-shoulder ball gown"]);
-W("dress", "sfw", "office", ["a {c} fitted sheath dress", "a {c} blazer dress", "a {c} belted midi dress"]);
-W("dress", "sfw", "beach", ["a flowy {c:white|coral|turquoise} sundress", "a {c} one-piece swimsuit", "a {c} crochet cover-up dress"]);
-W("dress", "sfw", "boho", ["a {c} boho maxi dress", "a flowing {c:white|cream} linen dress", "an embroidered {c} peasant dress"]);
-W("dress", "sfw", "goth", ["a {c:black} lace Victorian gown", "a {c:black|burgundy} velvet gothic dress", "a {c:black} corset dress with lace sleeves"]);
-W("dress", "sfw", "vintage", ["a {c} polka dot swing dress", "a {c} 1940s silk evening dress", "a {c} wiggle dress", "a {c} halter-neck sundress"]);
-W("dress", "sfw", "fantasy", ["a flowing {c} gown with gold embroidery", "a {c} elven silk gown", "an ornate {c} sorceress robe", "a {c} medieval kirtle",
+W("dress", "sfw", ["a {c} fitted sheath dress", "a {c} blazer dress", "a {c} belted midi dress"]);
+W("dress", "sfw", ["a flowy {c:white|coral|turquoise} sundress", "a {c} one-piece swimsuit", "a {c} crochet cover-up dress"]);
+W("dress", "sfw", ["a {c} boho maxi dress", "a flowing {c:white|cream} linen dress", "an embroidered {c} peasant dress"]);
+W("dress", "sfw", ["a {c:black} lace Victorian gown", "a {c:black|burgundy} velvet gothic dress", "a {c:black} corset dress with lace sleeves"]);
+W("dress", "sfw", ["a {c} polka dot swing dress", "a {c} 1940s silk evening dress", "a {c} wiggle dress", "a {c} halter-neck sundress"]);
+W("dress", "sfw", ["a flowing {c} gown with gold embroidery", "a {c} elven silk gown", "an ornate {c} sorceress robe", "a {c} medieval kirtle",
   "a {c} gown with a long train and gold accents"]);
-W("dress", "sfw", "scifi", ["a {c:silver|white|black} futuristic bodysuit", "a {c} holographic mini dress", "a sleek {c:white|black} jumpsuit"]);
-W("dress", "sfw", "winter", ["a {c} cable-knit sweater dress", "a festive {c:red|green} velvet dress", "a {c} turtleneck knit dress"]);
-W("dress", "sfw", "japan", ["an elegant {c} silk kimono with a floral pattern", "a {c} cotton yukata", "a {c} kimono-inspired wrap dress"]);
-W("dress", "sfw", "steampunk", ["a {c:brown|burgundy|cream} lace-trimmed steampunk dress with leather straps", "a {c} Victorian bustle gown"]);
-W("dress", "sfw", "sporty", ["a {c} one-piece workout bodysuit", "a {c} tennis dress"]);
-W("dress", "sfw", "cozy", ["a {c} cotton nightgown", "a {c} cozy lounge dress"]);
-W("dress", "sfw", "western", ["a {c} prairie dress", "a {c:blue} denim dress"]);
-W("dress", "sfw", "street", ["an oversized {c} hoodie dress", "a {c} ribbed bodycon dress"]);
-W("dress", "sfw", "edgy", ["a {c:black} leather mini dress", "a {c:black} slip dress over a band tee"]);
-W("dress", "sfw", "biker", ["a {c} mechanic jumpsuit"]);
-W("dress", "sfw", "lingerie", ["a {c} satin slip dress", "a lace-trimmed {c} silk nightgown"]);
+W("dress", "sfw", ["a {c:silver|white|black} futuristic bodysuit", "a {c} holographic mini dress", "a sleek {c:white|black} jumpsuit"]);
+W("dress", "sfw", ["a {c} cable-knit sweater dress", "a festive {c:red|green} velvet dress", "a {c} turtleneck knit dress"]);
+W("dress", "sfw", ["an elegant {c} silk kimono with a floral pattern", "a {c} cotton yukata", "a {c} kimono-inspired wrap dress"]);
+W("dress", "sfw", ["a {c:brown|burgundy|cream} lace-trimmed steampunk dress with leather straps", "a {c} Victorian bustle gown"]);
+W("dress", "sfw", ["a {c} one-piece workout bodysuit", "a {c} tennis dress"]);
+W("dress", "sfw", ["a {c} cotton nightgown", "a {c} cozy lounge dress"]);
+W("dress", "sfw", ["a {c} prairie dress", "a {c:blue} denim dress"]);
+W("dress", "sfw", ["an oversized {c} hoodie dress", "a {c} ribbed bodycon dress"]);
+W("dress", "sfw", ["a {c:black} leather mini dress", "a {c:black} slip dress over a band tee"]);
+W("dress", "sfw", ["a {c} mechanic jumpsuit"]);
+W("dress", "sfw", ["a {c} satin slip dress", "a lace-trimmed {c} silk nightgown"]);
 
-W("dress", "spicy", "elegant casual", ["a {c} backless dress with a plunging neckline", "a sheer {c} sequined mini dress", "a skin-tight {c} bodycon dress",
+W("dress", "spicy", ["a {c} backless dress with a plunging neckline", "a sheer {c} sequined mini dress", "a skin-tight {c} bodycon dress",
   "a {c} dress with daring cutouts", "a {c} satin slip dress with no bra"]);
-W("dress", "spicy", "lingerie", ["a sheer, flowing {c} nightie", "a {c} lace teddy", "a sheer {c} bodysuit", "a {c} satin chemise"]);
-W("dress", "spicy", "beach", ["a high-cut {c} one-piece swimsuit", "a sheer {c} cover-up dress over a bikini", "a {c} cut-out monokini"]);
-W("dress", "spicy", "goth", ["a sheer {c:black} lace gown", "a {c:black|red} latex dress"]);
-W("dress", "spicy", "scifi", ["a {c} latex catsuit unzipped to the chest", "a {c} bodysuit with cutouts"]);
-W("dress", "spicy", "sporty", ["a high-cut {c} leotard"]);
-W("dress", "spicy", "vintage", ["a sheer {c} vintage negligee"]);
-W("dress", "spicy", "fantasy", ["a sheer {c} silk gown with a plunging neckline", "translucent {c:white|gold} priestess robes"]);
-W("dress", "spicy", "japan", ["a short {c} yukata loosely tied", "a {c} silk kimono slipping off her shoulders"]);
-W("dress", "spicy", "cozy", ["a {c} satin chemise", "a short {c} silk nightie"]);
-W("dress", "spicy", "winter", ["a {c:red} velvet mini dress with fur trim"]);
-W("dress", "spicy", "steampunk", ["a short {c} steampunk dress with a corset bodice"]);
-W("dress", "spicy", "street", ["a {c} micro mini dress"]);
-W("dress", "spicy", "edgy", ["a ripped {c:black} mesh dress over a bra"]);
-W("dress", "spicy", "boho", ["a sheer {c} crochet mini dress"]);
-W("dress", "spicy", "office", ["a skin-tight {c} sheath dress with a deep neckline"]);
-W("dress", "spicy", "western biker", ["a {c} denim mini dress unbuttoned low"]);
+W("dress", "spicy", ["a sheer, flowing {c} nightie", "a {c} lace teddy", "a sheer {c} bodysuit", "a {c} satin chemise"]);
+W("dress", "spicy", ["a high-cut {c} one-piece swimsuit", "a sheer {c} cover-up dress over a bikini", "a {c} cut-out monokini"]);
+W("dress", "spicy", ["a sheer {c:black} lace gown", "a {c:black|red} latex dress"]);
+W("dress", "spicy", ["a {c} latex catsuit unzipped to the chest", "a {c} bodysuit with cutouts"]);
+W("dress", "spicy", ["a high-cut {c} leotard"]);
+W("dress", "spicy", ["a sheer {c} vintage negligee"]);
+W("dress", "spicy", ["a sheer {c} silk gown with a plunging neckline", "translucent {c:white|gold} priestess robes"]);
+W("dress", "spicy", ["a short {c} yukata loosely tied", "a {c} silk kimono slipping off her shoulders"]);
+W("dress", "spicy", ["a {c} satin chemise", "a short {c} silk nightie"]);
+W("dress", "spicy", ["a {c:red} velvet mini dress with fur trim"]);
+W("dress", "spicy", ["a short {c} steampunk dress with a corset bodice"]);
+W("dress", "spicy", ["a {c} micro mini dress"]);
+W("dress", "spicy", ["a ripped {c:black} mesh dress over a bra"]);
+W("dress", "spicy", ["a sheer {c} crochet mini dress"]);
+W("dress", "spicy", ["a skin-tight {c} sheath dress with a deep neckline"]);
+W("dress", "spicy", ["a {c} denim mini dress unbuttoned low"]);
 
-W("outer", "sfw", "casual", ["a {c:blue|black} denim jacket", "an oversized {c} blazer", "a {c} cardigan", "a {c} cropped trench jacket"]);
-W("outer", "sfw", "elegant", ["a {c} faux fur stole", "a tailored {c} blazer", "a {c} satin opera coat", "a {c} velvet wrap"]);
-W("outer", "sfw", "office", ["a tailored {c} blazer", "a {c:camel|beige} trench coat"]);
-W("outer", "sfw", "sporty", ["a {c} zip-up track jacket", "a {c} windbreaker"]);
-W("outer", "sfw", "cozy", ["a {c} fluffy robe", "a {c} silk robe", "an oversized {c} cardigan"]);
-W("outer", "sfw", "street", ["an oversized {c} puffer jacket", "a {c} varsity jacket", "a {c:black} leather jacket", "an oversized {c} flannel shirt"]);
-W("outer", "sfw", "edgy", ["a studded {c:black} leather jacket", "a {c} distressed denim vest covered in patches"]);
-W("outer", "sfw", "goth", ["a long {c:black} hooded cloak", "a {c:black} velvet frock coat"]);
-W("outer", "sfw", "vintage", ["a {c} belted trench coat", "a {c} bolero cardigan", "a {c} fur stole"]);
-W("outer", "sfw", "fantasy", ["a {c} hooded cloak", "a {c} velvet cape", "a fur-trimmed {c} mantle"]);
-W("outer", "sfw", "scifi", ["a high-collar {c} futuristic trench coat", "a cropped {c} jacket with LED trim", "a {c:black} glossy techwear jacket"]);
-W("outer", "sfw", "western", ["a {c:tan|brown} suede fringe jacket", "a {c} denim jacket", "a {c:brown} leather vest"]);
-W("outer", "sfw", "boho", ["a {c} fringed kimono", "a {c} crochet shawl"]);
-W("outer", "sfw", "winter", ["a {c:white|cream} faux fur coat", "a {c} puffer jacket", "a long {c} wool coat"]);
-W("outer", "sfw", "japan", ["a {c} silk haori jacket"]);
-W("outer", "sfw", "steampunk", ["a {c:brown} leather aviator jacket with brass buttons", "a {c} Victorian riding coat"]);
-W("outer", "sfw", "biker", ["a {c:black|brown} leather biker jacket", "a {c} racing jacket"]);
-W("outer", "sfw", "beach", ["an open {c:white} linen shirt", "a sheer {c} kimono cover-up"]);
-W("outer", "sfw", "lingerie", ["a sheer {c} lace robe", "a {c} satin robe"]);
+W("outer", "sfw", ["a {c:blue|black} denim jacket", "an oversized {c} blazer", "a {c} cardigan", "a {c} cropped trench jacket"]);
+W("outer", "sfw", ["a {c} faux fur stole", "a tailored {c} blazer", "a {c} satin opera coat", "a {c} velvet wrap"]);
+W("outer", "sfw", ["a tailored {c} blazer", "a {c:camel|beige} trench coat"]);
+W("outer", "sfw", ["a {c} zip-up track jacket", "a {c} windbreaker"]);
+W("outer", "sfw", ["a {c} fluffy robe", "a {c} silk robe", "an oversized {c} cardigan"]);
+W("outer", "sfw", ["an oversized {c} puffer jacket", "a {c} varsity jacket", "a {c:black} leather jacket", "an oversized {c} flannel shirt"]);
+W("outer", "sfw", ["a studded {c:black} leather jacket", "a {c} distressed denim vest covered in patches"]);
+W("outer", "sfw", ["a long {c:black} hooded cloak", "a {c:black} velvet frock coat"]);
+W("outer", "sfw", ["a {c} belted trench coat", "a {c} bolero cardigan", "a {c} fur stole"]);
+W("outer", "sfw", ["a {c} hooded cloak", "a {c} velvet cape", "a fur-trimmed {c} mantle"]);
+W("outer", "sfw", ["a high-collar {c} futuristic trench coat", "a cropped {c} jacket with LED trim", "a {c:black} glossy techwear jacket"]);
+W("outer", "sfw", ["a {c:tan|brown} suede fringe jacket", "a {c} denim jacket", "a {c:brown} leather vest"]);
+W("outer", "sfw", ["a {c} fringed kimono", "a {c} crochet shawl"]);
+W("outer", "sfw", ["a {c:white|cream} faux fur coat", "a {c} puffer jacket", "a long {c} wool coat"]);
+W("outer", "sfw", ["a {c} silk haori jacket"]);
+W("outer", "sfw", ["a {c:brown} leather aviator jacket with brass buttons", "a {c} Victorian riding coat"]);
+W("outer", "sfw", ["a {c:black|brown} leather biker jacket", "a {c} racing jacket"]);
+W("outer", "sfw", ["an open {c:white} linen shirt", "a sheer {c} kimono cover-up"]);
+W("outer", "sfw", ["a sheer {c} lace robe", "a {c} satin robe"]);
 
-W("legs", "sfw", "casual office elegant", ["sheer {c:black|skin-tone} tights"]);
-W("legs", "sfw", "winter cozy", ["{c} opaque tights", "thigh-high {c} wool socks"]);
-W("legs", "sfw", "edgy goth street", ["{c:black} fishnet tights", "ripped {c:black} tights"]);
-W("legs", "sfw", "vintage", ["seamed {c:black|skin-tone} stockings"]);
-W("legs", "spicy", "casual elegant office lingerie cozy beach boho japan scifi sporty western fantasy", ["sheer {c:black|white|red} thigh-high stockings",
-  "lace-top {c} stockings with a garter belt", "{c} thigh-high socks"]);
-W("legs", "spicy", "edgy goth street biker", ["{c:black} fishnet stockings", "{c:black} fishnet thigh-highs with a garter belt"]);
-W("legs", "spicy", "vintage steampunk", ["seamed {c:black|skin-tone} stockings with garters"]);
-W("legs", "spicy", "winter", ["thigh-high {c} knit socks"]);
+W("legs", "sfw", ["sheer {c:black|skin-tone} tights"]);
+W("legs", "sfw", ["{c} opaque tights"]);
+W("legs", "sfw", ["{c:black} fishnet tights", "ripped {c:black} tights"]);
+W("legs", "sfw", ["seamed {c:black|skin-tone} stockings"]);
+W("legs", "spicy", ["sheer {c:black|white|red} thigh-high stockings",
+  "lace-top {c} stockings with a garter belt"]);
+W("legs", "spicy", ["{c:black} fishnet stockings", "{c:black} fishnet thigh-highs with a garter belt"]);
+W("legs", "spicy", ["seamed {c:black|skin-tone} stockings with garters"]);
 
-W("set", "spicy", "casual lingerie cozy elegant office", ["a matching {c} lace bra and panties", "a {c} satin lingerie set",
+W("set", "spicy", ["a matching {c} lace bra and panties", "a {c} satin lingerie set",
   "a {c} bralette and high-waisted panties set", "a {c} strappy lingerie set", "a {c} lace bra, garter belt and stockings"]);
-W("set", "spicy", "beach boho", ["a {c} string bikini", "a {c} micro bikini", "a {c} crochet bikini", "a {c} thong bikini"]);
-W("set", "spicy", "goth edgy", ["a {c:black} lace lingerie set with a harness", "a {c:black|red} leather bra and panties"]);
-W("set", "spicy", "vintage", ["a {c} high-waisted vintage lingerie set", "a {c} polka dot bikini"]);
-W("set", "spicy", "scifi", ["a {c:silver|black} metallic bikini", "a holographic lingerie set"]);
-W("set", "spicy", "sporty", ["a tiny {c} sports bra and booty shorts set"]);
-W("set", "spicy", "fantasy", ["a {c:gold|silver} chainmail bikini", "jeweled {c:gold|silver} bikini armor"]);
-W("set", "spicy", "western", ["a {c:blue} denim bikini"]);
-W("set", "spicy", "winter", ["a {c:red|white} lingerie set with fur trim"]);
-W("set", "spicy", "steampunk", ["a {c} lace corset and bloomers set"]);
-W("set", "spicy", "japan", ["a {c} silk lingerie set with a kimono-style wrap"]);
-W("set", "spicy", "street biker", ["a {c} sporty bralette and thong set"]);
-/* ---------- More clothing: party, latex & leather, costumes, bridal, and extra pieces for the other styles ---------- */
-W("top", "sfw", "party", ["a {c} sequined crop top", "a {c} satin corset top", "a {c} metallic halter top", "a sparkly {c} one-shoulder top",
+W("set", "spicy", ["a {c} string bikini", "a {c} micro bikini", "a {c} crochet bikini", "a {c} thong bikini"]);
+W("set", "spicy", ["a {c:black} lace lingerie set with a harness", "a {c:black|red} leather bra and panties"]);
+W("set", "spicy", ["a {c} high-waisted vintage lingerie set", "a {c} polka dot bikini"]);
+W("set", "spicy", ["a {c:silver|black} metallic bikini", "a holographic lingerie set"]);
+W("set", "spicy", ["a tiny {c} sports bra and booty shorts set"]);
+W("set", "spicy", ["a {c:gold|silver} chainmail bikini", "jeweled {c:gold|silver} bikini armor"]);
+W("set", "spicy", ["a {c:blue} denim bikini"]);
+W("set", "spicy", ["a {c:red|white} lingerie set with fur trim"]);
+W("set", "spicy", ["a {c} lace corset and bloomers set"]);
+W("set", "spicy", ["a {c} silk lingerie set with a kimono-style wrap"]);
+W("set", "spicy", ["a {c} sporty bralette and thong set"]);
+/* ---------- More clothing: party, latex & leather, costumes, bridal, and extra pieces ---------- */
+W("top", "sfw", ["a {c} sequined crop top", "a {c} satin corset top", "a {c} metallic halter top", "a sparkly {c} one-shoulder top",
   "a {c} feather-trimmed top", "a {c} rhinestone-strap camisole"]);
-W("top", "spicy", "party", ["a {c} sequined bra top", "a {c} rhinestone mesh top", "a {c} plunging halter top with nothing underneath",
+W("top", "spicy", ["a {c} sequined bra top", "a {c} rhinestone mesh top", "a {c} plunging halter top with nothing underneath",
   "a {c:silver|gold} chain-link top", "a sheer {c} sequined top over a bralette"]);
-W("bottom", "sfw", "party", ["a {c} sequined mini skirt", "{c} leather pants", "a {c} satin mini skirt", "{c} metallic flared pants", "a {c} pleated satin skirt"]);
-W("bottom", "spicy", "party", ["a tiny {c} sequined micro skirt", "a {c} side-slit mini skirt", "{c} vinyl hot pants", "a {c} rhinestone fringe micro skirt"]);
-W("dress", "sfw", "party", ["a {c} sequined mini dress", "a {c} bodycon dress", "a {c} satin cowl-neck mini dress", "a {c} feathered party dress",
+W("bottom", "sfw", ["a {c} sequined mini skirt", "{c} leather pants", "a {c} satin mini skirt", "{c} metallic flared pants", "a {c} pleated satin skirt"]);
+W("bottom", "spicy", ["a tiny {c} sequined micro skirt", "a {c} side-slit mini skirt", "{c} vinyl hot pants", "a {c} rhinestone fringe micro skirt"]);
+W("dress", "sfw", ["a {c} sequined mini dress", "a {c} bodycon dress", "a {c} satin cowl-neck mini dress", "a {c} feathered party dress",
   "a {c} one-shoulder cocktail dress", "a {c} velvet mini dress"]);
-W("dress", "spicy", "party", ["a {c} cut-out bodycon dress", "a backless {c} sequined mini dress", "a {c} mesh dress over a bralette",
+W("dress", "spicy", ["a {c} cut-out bodycon dress", "a backless {c} sequined mini dress", "a {c} mesh dress over a bralette",
   "a {c} plunging mini dress with a thigh-high slit", "a {c:silver|gold} chainmail mini dress", "a sheer {c} rhinestone dress"]);
-W("outer", "sfw", "party", ["a {c} cropped faux fur jacket", "a {c} sequined blazer", "an oversized {c} leather blazer"]);
-W("set", "spicy", "party", ["a {c} rhinestone bra and micro skirt set", "a {c} sequined bralette and hot pants set"]);
+W("outer", "sfw", ["a {c} cropped faux fur jacket", "a {c} sequined blazer", "an oversized {c} leather blazer"]);
+W("set", "spicy", ["a {c} rhinestone bra and micro skirt set", "a {c} sequined bralette and hot pants set"]);
 
-W("top", "sfw", "latex", ["a {c:black|red} faux leather corset top", "a {c:black} vinyl crop top", "a {c:black|burgundy} leather bustier"]);
-W("top", "spicy", "latex", ["a {c:black|red} latex bra", "a {c:black|red} PVC corset", "a {c:black|red|purple} latex crop top", "a {c:black} leather harness bra"]);
-W("bottom", "sfw", "latex", ["{c:black} vinyl leggings", "a {c:black|red} faux leather mini skirt", "{c:black} high-waisted leather pants"]);
-W("bottom", "spicy", "latex", ["a {c:black|red} latex micro skirt", "{c:black} latex shorts", "{c:black|red} vinyl panties", "a {c:black} leather thong"]);
-W("dress", "sfw", "latex", ["a {c:black|red} faux leather sheath dress", "a {c:black} vinyl midi dress"]);
-W("dress", "spicy", "latex", ["a {c:black|red} skintight latex dress", "a {c:black} PVC mini dress with a zipper front", "a {c:black|red|purple} latex catsuit",
+W("top", "sfw", ["a {c:black|red} faux leather corset top", "a {c:black} vinyl crop top", "a {c:black|burgundy} leather bustier"]);
+W("top", "spicy", ["a {c:black|red} latex bra", "a {c:black|red} PVC corset", "a {c:black|red|purple} latex crop top", "a {c:black} leather harness bra"]);
+W("bottom", "sfw", ["{c:black} vinyl leggings", "a {c:black|red} faux leather mini skirt", "{c:black} high-waisted leather pants"]);
+W("bottom", "spicy", ["a {c:black|red} latex micro skirt", "{c:black} latex shorts", "{c:black|red} vinyl panties", "a {c:black} leather thong"]);
+W("dress", "sfw", ["a {c:black|red} faux leather sheath dress", "a {c:black} vinyl midi dress"]);
+W("dress", "spicy", ["a {c:black|red} skintight latex dress", "a {c:black} PVC mini dress with a zipper front", "a {c:black|red|purple} latex catsuit",
   "a {c:black} leather mini dress with buckles"]);
-W("outer", "sfw", "latex", ["a {c:black} glossy PVC trench coat", "a {c:black|red} latex jacket"]);
-W("set", "spicy", "latex", ["a {c:black|red} latex bra and panties", "a {c:black} leather harness over a lace bra and thong", "a {c:black|red} vinyl corset with matching panties"]);
-W("legs", "spicy", "latex", ["{c:black|red} latex thigh-high stockings", "glossy {c:black} thigh-high boots"]);
+W("outer", "sfw", ["a {c:black} glossy PVC trench coat", "a {c:black|red} latex jacket"]);
+W("set", "spicy", ["a {c:black|red} latex bra and panties", "a {c:black} leather harness over a lace bra and thong", "a {c:black|red} vinyl corset with matching panties"]);
+W("legs", "spicy", ["{c:black|red} latex thigh-high stockings", "glossy {c:black} thigh-high boots"]);
 
-W("top", "sfw", "costume", ["a {c:black|navy} bartender vest over a white shirt", "a fitted {c:navy|white} uniform blouse"]);
-W("bottom", "sfw", "costume", ["a {c:navy|black} uniform pencil skirt", "{c:navy|black} uniform trousers"]);
-W("bottom", "spicy", "costume", ["a tiny {c:black|navy} uniform skirt"]);
-W("dress", "sfw", "costume", ["a fitted {c:white} nurse uniform dress", "a classic {c:black} maid dress with a white apron", "a {c:navy|red} flight attendant uniform",
+W("top", "sfw", ["a {c:black|navy} bartender vest over a white shirt", "a fitted {c:navy|white} uniform blouse"]);
+W("bottom", "sfw", ["a {c:navy|black} uniform pencil skirt", "{c:navy|black} uniform trousers"]);
+W("bottom", "spicy", ["a tiny {c:black|navy} uniform skirt"]);
+W("dress", "sfw", ["a fitted {c:white} nurse uniform dress", "a classic {c:black} maid dress with a white apron", "a {c:navy|red} flight attendant uniform",
   "a {c:navy|black} police officer uniform", "a {c:black|purple} witch costume with a pointed hat", "a {c:red|black|blue} superheroine suit with a cape",
   "a {c:black} pirate captain costume"]);
-W("dress", "spicy", "costume", ["a short {c:white} nurse costume", "a short {c:black} French maid outfit with a frilly apron", "a {c:black|red} bunny costume with ears and a bow tie",
+W("dress", "spicy", ["a short {c:white} nurse costume", "a short {c:black} French maid outfit with a frilly apron", "a {c:black|red} bunny costume with ears and a bow tie",
   "a tight {c:navy|black} police costume with a short skirt", "a {c:red} devil costume with little horns", "a {c:white} angel costume with feathered wings",
   "a {c:black} latex catsuit with cat ears", "a skimpy {c:navy|red} flight attendant costume", "a skimpy {c:black} witch costume"]);
-W("outer", "sfw", "costume", ["a {c:white} lab coat", "a {c:black|red} hooded cape", "a {c:navy} uniform jacket"]);
-W("set", "spicy", "costume", ["a {c:white} nurse lingerie set with a tiny cap", "a {c:black} lace maid lingerie set", "a {c:red|black} devil lingerie set with horns",
+W("outer", "sfw", ["a {c:white} lab coat", "a {c:black|red} hooded cape", "a {c:navy} uniform jacket"]);
+W("set", "spicy", ["a {c:white} nurse lingerie set with a tiny cap", "a {c:black} lace maid lingerie set", "a {c:red|black} devil lingerie set with horns",
   "a {c:black|pink} bunny lingerie set with ears"]);
-W("legs", "spicy", "costume", ["sheer {c:white|black} thigh-high stockings", "{c:black} fishnet stockings"]);
+W("legs", "spicy", ["sheer {c:white|black} thigh-high stockings", "{c:black} fishnet stockings"]);
 
-W("top", "sfw", "bridal", ["a {c:white|ivory} lace bridal top", "a {c:white|ivory} pearl-trimmed corset top"]);
-W("bottom", "sfw", "bridal", ["a {c:white|ivory} tulle bridal skirt", "a {c:white|ivory} satin maxi skirt"]);
-W("dress", "sfw", "bridal", ["a white lace wedding gown", "a {c:white|ivory|champagne} satin bridal gown", "a {c:white|ivory} off-the-shoulder wedding dress",
+W("top", "sfw", ["a {c:white|ivory} lace bridal top", "a {c:white|ivory} pearl-trimmed corset top"]);
+W("bottom", "sfw", ["a {c:white|ivory} tulle bridal skirt", "a {c:white|ivory} satin maxi skirt"]);
+W("dress", "sfw", ["a white lace wedding gown", "a {c:white|ivory|champagne} satin bridal gown", "a {c:white|ivory} off-the-shoulder wedding dress",
   "a {c:white|ivory} mermaid wedding gown", "a short {c:white|ivory} lace reception dress"]);
-W("dress", "spicy", "bridal", ["a sheer {c:white|ivory} lace bridal slip", "a sheer {c:white} lace bridal robe over lingerie"]);
-W("outer", "sfw", "bridal", ["a {c:white|ivory} satin bridal robe", "a sheer {c:white} lace bolero"]);
-W("set", "spicy", "bridal", ["a {c:white|ivory} lace bridal lingerie set with a veil", "a {c:white} lace bustier, garter belt and stockings", "a {c:white|ivory} lace corset and panties"]);
-W("legs", "spicy", "bridal", ["{c:white} lace-top stockings with a blue garter"]);
+W("dress", "spicy", ["a sheer {c:white|ivory} lace bridal slip", "a sheer {c:white} lace bridal robe over lingerie"]);
+W("outer", "sfw", ["a {c:white|ivory} satin bridal robe", "a sheer {c:white} lace bolero"]);
+W("set", "spicy", ["a {c:white|ivory} lace bridal lingerie set with a veil", "a {c:white} lace bustier, garter belt and stockings", "a {c:white|ivory} lace corset and panties"]);
+W("legs", "spicy", ["{c:white} lace-top stockings with a blue garter"]);
 
-W("top", "sfw", "casual", ["a {c} halter top", "a {c} corset-style top", "a {c} ruched top", "a {c} lace-trim cami"]);
-W("bottom", "sfw", "casual", ["{c:light-wash|dark-wash|black} flared jeans", "a {c} satin midi skirt", "{c} linen pants", "a {c} denim mini skirt"]);
-W("dress", "sfw", "casual", ["a {c} ribbed bodycon midi dress", "a {c} smocked sundress", "a {c} linen shirt dress", "a {c} halter maxi dress"]);
-W("dress", "spicy", "casual", ["a {c} backless mini dress", "a sheer {c} lace mini dress", "a {c} tube dress", "a {c} wrap dress with a deep neckline"]);
-W("dress", "sfw", "elegant", ["a {c} velvet evening gown", "a {c} draped Grecian gown", "a {c} strapless ball gown", "a {c} silk column dress"]);
-W("dress", "spicy", "elegant", ["a {c} gown with a plunging neckline and a thigh-high slit", "a sheer {c} embellished gown", "a backless {c} silk gown"]);
-W("bottom", "spicy", "casual street", ["{c} low-rise micro shorts", "a {c} micro mini skirt", "{c:denim} cut-off shorts unbuttoned at the top"]);
-W("set", "spicy", "casual lingerie", ["a sheer {c} mesh bra and thong", "a {c} cut-out lingerie bodysuit", "a {c} lace teddy", "a {c} satin bra and thong"]);
-W("set", "spicy", "beach", ["a {c} cut-out monokini", "a {c} sheer one-piece swimsuit", "a {c} string thong bikini"]);
+W("top", "sfw", ["a {c} halter top", "a {c} corset-style top", "a {c} ruched top", "a {c} lace-trim cami"]);
+W("bottom", "sfw", ["{c:light-wash|dark-wash|black} flared jeans", "a {c} satin midi skirt", "{c} linen pants", "a {c} denim mini skirt"]);
+W("dress", "sfw", ["a {c} ribbed bodycon midi dress", "a {c} smocked sundress", "a {c} linen shirt dress", "a {c} halter maxi dress"]);
+W("dress", "spicy", ["a {c} backless mini dress", "a sheer {c} lace mini dress", "a {c} tube dress", "a {c} wrap dress with a deep neckline"]);
+W("dress", "sfw", ["a {c} velvet evening gown", "a {c} draped Grecian gown", "a {c} strapless ball gown", "a {c} silk column dress"]);
+W("dress", "spicy", ["a {c} gown with a plunging neckline and a thigh-high slit", "a sheer {c} embellished gown", "a backless {c} silk gown"]);
+W("bottom", "spicy", ["{c} low-rise micro shorts", "a {c} micro mini skirt", "{c:denim} cut-off shorts unbuttoned at the top"]);
+W("set", "spicy", ["a sheer {c} mesh bra and thong", "a {c} cut-out lingerie bodysuit", "a {c} lace teddy", "a {c} satin bra and thong"]);
+W("set", "spicy", ["a {c} cut-out monokini", "a {c} sheer one-piece swimsuit", "a {c} string thong bikini"]);
 
-/* Explicit: pieces that leave her breasts and pussy uncovered. */
-W("set", "explicit", "casual lingerie elegant cozy office party bridal vintage costume", ["an open-cup {c} lace bra and crotchless panties",
-  "a {c} lace cupless corset with crotchless panties", "a crotchless {c:black|white|red} fishnet bodystocking", "a strappy {c} cupless bodysuit",
-  "a {c} lace garter belt and stockings with no panties", "an open-cup {c} satin bra and a matching garter belt"]);
-W("set", "explicit", "edgy goth latex biker street", ["a {c:black|red} leather body harness", "a {c:black|red} cupless latex corset",
-  "a crotchless {c:black} fishnet bodystocking", "{c:black} leather straps crisscrossing her bare body"]);
-W("set", "explicit", "beach boho sporty western", ["a {c} micro bikini untied and pulled aside", "a {c} crochet bikini pulled aside"]);
-W("set", "explicit", "fantasy japan steampunk", ["a jeweled {c:gold|silver} body chain draped over her bare skin", "loose {c:gold|silver} chains and nothing else"]);
-W("set", "explicit", "scifi winter", ["a cupless {c:silver|black} holographic harness", "glowing {c:cyan|neon pink} body paint lines over her bare skin"]);
+/* ---------- Clothing pools by content level ----------
+   panties = small bottoms for topless looks and "pulled aside"; xtop / xbottom / xfull = Explicit pieces that leave her bare;
+   acc = clothing accessories; shoes = footwear. */
+W("panties", "spicy", ["{c} lace panties", "a {c} lace thong", "a {c} satin thong", "a {c} g-string", "{c} high-cut briefs",
+  "{c} cheeky lace panties", "{c} bikini bottoms", "a {c} string bikini bottom", "{c} silk tap shorts", "{c} sheer mesh panties"]);
+W("xtop", "explicit", ["an open-cup {c} lace bra", "a {c} cupless corset", "a {c} lace shelf bra", "an open-cup {c} satin bralette",
+  "a cupless {c:black|red} latex bra", "a strappy {c} cage bra with open cups"]);
+W("xbottom", "explicit", ["crotchless {c} lace panties", "a crotchless {c} thong", "crotchless {c:black|red} fishnet panties", "open-crotch {c} satin briefs"]);
+W("xfull", "explicit", ["a crotchless, cupless {c:black|white|red} fishnet bodystocking", "a strappy {c} cupless, crotchless bodysuit",
+  "a {c:black|red} leather body harness", "{c:black} leather straps crisscrossing her bare body", "a jeweled {c:gold|silver} body chain draped over her bare skin",
+  "glowing {c:cyan|neon pink} body paint lines over her bare skin", "a cupless, crotchless {c:silver|black} holographic harness"]);
+
+W("acc", "sfw", ["a {c} wide-brim hat", "a {c} baseball cap", "a {c} beret", "a {c} bucket hat", "a {c:tan|brown|black} cowboy hat", "a {c} silk scarf",
+  "a {c} leather belt", "a {c:gold|silver} chain belt", "oversized sunglasses", "cat-eye sunglasses", "round wire glasses", "long {c} satin gloves",
+  "fingerless leather gloves", "a {c} crossbody bag", "a {c} clutch", "a {c} knit beanie", "a {c} fedora", "a {c} fanny pack worn across her chest"]);
+W("acc", "spicy", ["a {c} lace choker", "a {c} garter on her thigh", "a leather choker with an O-ring", "{c} lace gloves", "a {c} satin ribbon choker",
+  "a {c:black} leather harness", "a delicate body chain", "a {c} lace eye mask", "a {c} feather boa", "fishnet gloves", "a {c} silk scarf tied around her neck"]);
+W("acc", "nsfw", ["a {c} garter belt", "a {c:black} leather collar", "a {c} silk ribbon tied around her neck", "a {c:gold|silver} belly chain"]);
+
+W("legs", "sfw", ["sheer {c} tights", "{c} lace tights", "{c} patterned tights", "{c} ankle socks", "{c:black|white} footless tights"]);
+W("legs", "spicy", ["{c:black|red} fishnet thigh-highs", "sheer {c} stay-up stockings", "{c} lace thigh-high stockings", "{c:black|skin-tone} backseam stockings",
+  "sheer {c} pantyhose", "{c} satin-bow thigh-highs"]);
+W("shoes", "sfw", ["{c} sneakers", "chunky {c} sneakers", "high-top sneakers", "{c} ankle boots", "{c} knee-high boots", "{c:tan|brown|black} cowboy boots",
+  "combat boots", "{c} platform boots", "{c} ballet flats", "strappy {c} sandals", "espadrilles", "flip-flops", "gladiator sandals", "{c} pumps",
+  "pointed-toe {c} heels", "{c} kitten heels", "{c} peep-toe heels", "{c} block heels", "{c} mules", "fur-lined boots", "lace-up Victorian boots",
+  "motorcycle boots", "running shoes", "slides", "fuzzy slippers", "geta sandals", "glowing platform boots", "metallic {c} heels"]);
+W("shoes", "spicy", ["strappy {c} stiletto heels", "{c} thigh-high boots", "{c} patent stilettos", "{c} platform heels", "clear lucite heels",
+  "{c} over-the-knee boots", "{c} satin heeled slippers", "ankle-strap {c} stilettos", "lace-up stiletto boots"]);
+W("shoes", "nsfw", ["barefoot", "bare feet with painted toenails"]);
 
 
 /* ---------- Expression mixer ---------- */
@@ -1433,37 +1179,10 @@ const THEME_MODES = [
   ["mix", "🔀 Mix themes"],
   ["none", "⚪ No theme"],
 ];
-/* Clothing styles for the Outfit menu. "theme" dresses her for the theme; anything else ignores the theme. */
-const OUTFIT_STYLES = [["casual", "👕 Casual"], ["elegant", "✨ Elegant"], ["party", "🪩 Party & club"],
-  ["office", "💼 Office"], ["sporty", "🏃 Sporty"], ["cozy", "🧸 Cozy & lounge"], ["lingerie", "🎀 Lingerie"],
-  ["beach", "👙 Swimwear"], ["street", "🧢 Streetwear"], ["edgy", "🖤 Edgy & punk"], ["goth", "🦇 Goth"],
-  ["latex", "⛓️ Latex"], ["vintage", "💋 Pin-up"], ["boho", "🌼 Boho"], ["western", "🤠 Western"],
-  ["winter", "❄️ Winter"], ["fantasy", "🧝 Fantasy"], ["scifi", "🚀 Sci-fi"], ["steampunk", "⚙️ Steampunk"],
-  ["japan", "🎎 Japanese"], ["biker", "🏍️ Biker"], ["costume", "🎭 Costumes"], ["bridal", "💍 Bridal"]];
-const OUTFIT_STYLE_NAME = Object.fromEntries(OUTFIT_STYLES);
-const OUTFIT_MODES = [["theme", "🎨 Match the theme"], ["any", "🎲 Any style"]];
-const OUTFIT_HINTS = {
-  theme: "Clothes that suit the theme.",
-  any: "A random clothing style each time, whatever the theme.",
-};
-const STYLE_SHOES = {
-  casual: ["white sneakers", "ankle boots", "strappy sandals", "loafers"], elegant: ["strappy stiletto heels", "pointed-toe pumps", "glittering heels"],
-  party: ["platform heels", "strappy stilettos", "thigh-high boots"], office: ["black pumps", "pointed-toe heels", "beige slingback heels"],
-  sporty: ["running shoes", "white trainers", "slides"], cozy: ["fuzzy slippers", "barefoot", "knit socks"],
-  lingerie: ["barefoot", "stiletto heels", "satin heeled slippers"], beach: ["barefoot", "flip-flops", "espadrilles"],
-  street: ["chunky sneakers", "high-top sneakers", "platform boots"], edgy: ["combat boots", "platform boots", "studded boots"],
-  goth: ["platform boots", "lace-up Victorian boots", "black stilettos"], latex: ["thigh-high patent boots", "patent stilettos", "platform heels"],
-  vintage: ["red peep-toe heels", "kitten heels", "vintage pumps"], boho: ["barefoot", "suede ankle boots", "gladiator sandals"],
-  western: ["cowboy boots", "suede ankle boots"], winter: ["fur-lined boots", "knee-high boots", "snow boots"],
-  fantasy: ["leather boots", "barefoot", "jeweled sandals"], scifi: ["sleek white boots", "glowing platform boots", "metallic heels"],
-  steampunk: ["lace-up leather boots", "buckled boots"], japan: ["geta sandals", "zori sandals", "barefoot"],
-  biker: ["motorcycle boots", "leather boots"], costume: ["patent heels", "knee-high boots", "stilettos"],
-  bridal: ["white satin heels", "pearl-strapped heels", "barefoot"],
-};
 const THEME_HINTS = {
   random: "Picks one theme at random, or the one your idea matches.",
-  mix: "Anything goes: the scene comes from one theme and the outfit from another.",
-  none: "No theme: plain studio backdrops and everyday clothes.",
+  mix: "Anything goes: the scene comes from one theme and her character from another.",
+  none: "No theme: plain studio backdrops, all the focus on her.",
 };
 
 const STYLES = {
@@ -1533,13 +1252,15 @@ const NIPPLES = ["pink nipples", "puffy nipples", "dark nipples", "large areolae
 const PUBIC = ["a shaved pussy", "a neatly trimmed landing strip", "natural pubic hair", "lightly trimmed pubic hair", "a trimmed pussy"];
 
 /* How likely each detail is to be added, at Simple / Detailed / Max. */
+/* Her details get the most room; the scene gets a little. */
 const PROB = {
-  ethnicity: [0.6, 0.85, 1], character: [0.5, 0.7, 0.8], hairStyle: [0.8, 0.95, 1], eyes: [0.5, 0.9, 1],
-  face: [0, 0.5, 1], details: [0.4, 0.75, 1], makeup: [0.3, 0.7, 1], nails: [0, 0.25, 0.7],
-  body: [0.8, 0.9, 1], bodyDetail: [0, 0.5, 1], bust: [0.6, 0.75, 1], expression: [0.7, 0.9, 1], gaze: [0.3, 0.6, 0.9],
-  jewelry: [0, 0.45, 0.8], accessory: [0.35, 0.55, 0.8], shoes: [0, 0.7, 1], pose: [0.9, 0.95, 1],
-  bg: [0, 0.75, 1], mood: [0, 0.55, 1], palette: [0, 0.35, 0.8], atmos: [0, 0.35, 0.8],
-  angle: [0.2, 0.35, 0.6], comp: [0, 0.25, 0.6], lens: [0.6, 0.8, 1], skinReal: [0, 0.3, 0.8], intimate: [0.5, 0.8, 1],
+  ethnicity: [0.6, 0.85, 1], character: [0.35, 0.5, 0.6], hairStyle: [0.85, 1, 1], eyes: [0.6, 0.95, 1],
+  face: [0.3, 0.75, 1], details: [0.5, 0.85, 1], makeup: [0.4, 0.8, 1], nails: [0.1, 0.4, 0.8], lips: [0.25, 0.6, 0.9],
+  skinTone: [0.4, 0.7, 0.9], body: [0.9, 1, 1], bodyDetail: [0.3, 0.75, 1], bust: [0.7, 0.85, 1], butt: [0.3, 0.6, 0.9],
+  sheen: [0.2, 0.4, 0.6], expression: [0.8, 0.95, 1], gaze: [0.4, 0.7, 0.9],
+  jewelry: [0.1, 0.45, 0.75], accessory: [0.1, 0.2, 0.3], shoes: [0.3, 0.7, 1], pose: [0.95, 1, 1],
+  setting: [0.75, 0.85, 0.9], bg: [0, 0.3, 0.5], lighting: [0.6, 0.8, 0.9], mood: [0, 0.25, 0.5], palette: [0, 0.15, 0.4], atmos: [0, 0.15, 0.35],
+  angle: [0.2, 0.3, 0.5], comp: [0, 0.15, 0.35], lens: [0.6, 0.8, 1], skinReal: [0.1, 0.4, 0.8], intimate: [0.6, 0.85, 1],
 };
 
 /* Words that tell us the idea already covers a category, so we don't add a random one on top. */
@@ -1567,6 +1288,10 @@ const DETECT = {
     "hourglass", "slender", "toned", "tall", "busty", "bbw", "figure", "body"],
   bodyDetail: ["waist", "abs", "legs", "hips", "curves", "collarbones", "thighs"],
   bust: ["breast", "breasts", "bust", "busty", "boobs", "chest", "cleavage"],
+  butt: ["butt", "ass", "booty", "behind", "bum"],
+  lips: ["lips", "lip", "pout", "pouty"],
+  skinTone: ["skin", "pale", "tan", "tanned", "fair", "olive", "ebony", "dark-skinned", "light-skinned"],
+  sheen: ["oiled", "oily", "sweat", "sweaty", "wet", "glistening", "glitter"],
   expression: ["smile", "smiling", "smirk", "smirking", "laugh", "laughing", "grin", "grinning", "pout", "pouting", "wink",
     "serious", "angry", "sad", "seductive", "sultry", "shy", "blushing", "expression"],
   gaze: ["looking", "gazing", "glancing", "staring", "eyes closed", "eye contact"],
@@ -1681,8 +1406,8 @@ function posePool(level, type, outfit) {
 /* ===================== STATE ===================== */
 
 const DEFAULTS = { level: "sfw", detail: "detailed", style: "photo", format: "tags", theme: "random", poseType: "random",
-  outfitStyle: "theme", count: 1, fill: true, emphasize: true, quality: true, camera: false,
-  mixOutfit: true, mixPose: true, mixExpr: true, mixHair: true, locks: {} };
+  count: 1, fill: true, emphasize: true, quality: true, camera: false,
+  mixPose: true, mixExpr: true, mixHair: true, locks: {} };
 let state = loadState();
 
 function loadState() {
@@ -1695,7 +1420,6 @@ function loadState() {
     if (!FORMATS[s.format]) s.format = DEFAULTS.format;
     if (!["random", "mix"].includes(s.theme) && !THEME_BY_ID[s.theme]) s.theme = "random";
     if (s.poseType !== "random" && !POSE_TYPE_NAME[s.poseType]) s.poseType = "random";
-    if (!["theme", "any"].includes(s.outfitStyle) && !OUTFIT_STYLE_NAME[s.outfitStyle]) s.outfitStyle = "theme";
     return s;
   } catch (e) { return JSON.parse(JSON.stringify(DEFAULTS)); }
 }
@@ -1728,75 +1452,131 @@ function fixArticles(s) {
 }
 function fillGarment(t) {
   const lockC = state.locks.outfitColor;
+  const free = () => !NO_PRINT.test(t) && Math.random() < 0.12 ? rand(PRINTS) : rand(COLORS);
   return fixArticles(tidy(t.replace(/\{c(?::([^}]+))?\}/g, (_, opts) =>
-    lockC === NONE ? "" : lockC || (opts ? rand(opts.split("|")) : rand(COLORS)))));
+    lockC === NONE ? "" : lockC || (opts ? rand(opts.split("|")) : free()))));
 }
-function garment(kind, lv, styles, avoid) {
-  const match = g => g.kind === kind && g.lv === lv && !(avoid && avoid.test(g.t));
-  let pool = WARDROBE.filter(g => match(g) && g.styles.some(s => styles.includes(s)));
-  if (!pool.length) pool = WARDROBE.filter(g => match(g) && g.styles.includes("casual"));
+/* Picks one clothing piece of a kind from one or more levels ("spicy" or ["spicy", "sfw"]). */
+function piece(kind, lvs, avoid) {
+  const levels = [].concat(lvs);
+  const match = g => g.kind === kind && levels.includes(g.lv);
+  let pool = WARDROBE.filter(g => match(g) && !(avoid && avoid.test(g.t)));
   if (!pool.length) pool = WARDROBE.filter(match);
-  return fillGarment(rand(pool).t);
+  return pool.length ? fillGarment(rand(pool).t) : "";
 }
-
 /* Skip legwear when legs are already covered (stockings, tights, pants, jeans, a jumpsuit...). */
-const LEGWEAR = /stocking|tights|garter|socks|leggings|fishnet|pants|jeans|trousers|joggers|overalls|jumpsuit|coveralls|chaps|catsuit|racing suit|flight suit|maxi|gown|floor-length/;
-/* Phrases that say plainly what is bare in Explicit outfits. */
+const LEGWEAR = /stocking|tights|garter|socks|leggings|fishnet|pants|jeans|trousers|joggers|overalls|jumpsuit|coveralls|chaps|catsuit|racing suit|flight suit|maxi|gown|floor-length|bodystocking/;
+/* A pleated skirt with a shirt and socks or loafers reads as a school uniform, so that mix is never made. */
+const SCHOOL_LOOK = text => /pleated/.test(text) && /button-up|blouse|cardigan|sweater|socks|\btie\b|blazer|loafers|polo/.test(text);
+/* Phrases that say plainly what is bare in Explicit prompts. */
 const BARE_BOTH = ["her breasts and pussy fully exposed", "nipples and pussy on full display", "fully exposed, nothing hidden", "her bare breasts and pussy uncovered"];
-const EXPLICIT_ACCENTS = ["high heels", "a choker and high heels", "a delicate body chain", "a leather harness", "thigh-high boots",
-  "her jewelry", "a garter belt", "a silk ribbon around her neck", "fishnet stockings and heels", "an unbuttoned shirt slipping off her shoulders"];
 const NOT_PULLABLE = /corset|bustier|vest|chest (?:piece|plate)|bodice|waistcoat|armored|harness|showing|visible|unbuttoned|nothing|slipping|tied|wet|over |under |with /;
 
-/* Builds an outfit from clothing pieces in the given styles. NSFW and Explicit versions pair nudity with pieces from the same wardrobe.
-   sigPool = ready-made outfits that can come up instead (the theme's own, or those of themes that wear this style). */
-function buildOutfit(look, level, di, styles, sigPool) {
-  styles = styles || look.wear || ["casual"];
-  if (sigPool === undefined) sigPool = look.outfits[level];
-  if (sigPool && sigPool.length && Math.random() < 0.25) return rand(sigPool);
-  const get = (kind, lv, avoid) => garment(kind, lv, styles, avoid);
-  const outerLoose = () => fixArticles(get("outer", "sfw").replace(/\bopen /, "")); // avoids "an open shirt worn open"
-  const layerP = [0.15, 0.4, 0.6][di], legP = [0.1, 0.25, 0.4][di];
-  const sheerColor = () => state.locks.outfitColor === NONE ? "" : (state.locks.outfitColor || rand(COLORS)) + " ";
-  if (level === "sfw") {
-    const parts = Math.random() < 0.4 ? [get("dress", "sfw")] : [get("top", "sfw"), get("bottom", "sfw")];
-    if (Math.random() < layerP) parts.push(get("outer", "sfw"));
-    if (!LEGWEAR.test(parts.join(" ")) && Math.random() < legP) parts.push(get("legs", "sfw"));
-    return "wearing " + joinAnd(parts);
+/* Builds what she's wearing one piece at a time: each piece is picked on its own from the pools for this content level,
+   so there are no ready-made outfits. Locked pieces (Fine-tune) are always used; "Leave out" drops that piece. */
+function buildClothing(level, di) {
+  for (let tries = 0; tries < 6; tries++) {
+    const out = clothingOnce(level, di);
+    if (!SCHOOL_LOOK(out)) return out;
   }
-  if (level === "spicy") {
-    const r = Math.random();
-    let parts;
-    if (r < 0.25) parts = [get("set", "spicy")];
-    else if (r < 0.45) parts = [get("dress", "spicy")];
-    else if (r < 0.85) parts = [get("top", "spicy"), get("bottom", Math.random() < 0.6 ? "spicy" : "sfw")];
-    else parts = [`${outerLoose()} worn open over ${get("set", "spicy")}`];
-    if (!LEGWEAR.test(parts.join(" ")) && Math.random() < legP + 0.2) parts.push(get("legs", "spicy"));
-    return "wearing " + joinAnd(parts);
+  return clothingOnce(level, di).replace(/,? ?an? [^,]*pleated[^,]*/, "");
+}
+function clothingOnce(level, di) {
+  const lock = k => state.locks[k] || RANDOM;
+  const locked = k => { const v = lock(k); return v === RANDOM ? null : v === NONE ? "" : fillGarment(v); };
+  const allowed = k => lock(k) !== NONE;
+  const chance = (k, p) => { const v = locked(k); return v !== null ? v : (Math.random() < p ? null : ""); };
+  const layerP = [0.15, 0.35, 0.5][di], legP = [0.12, 0.25, 0.4][di], accP = [0.2, 0.45, 0.65][di];
+  const accLv = level === "sfw" ? ["sfw"] : level === "spicy" ? ["spicy", "sfw"] : ["nsfw", "spicy"];
+  const accs = () => {
+    const l = locked("wearAcc");
+    if (l !== null) return l ? [l] : [];
+    if (Math.random() > accP) return [];
+    const n = di === 2 && Math.random() < 0.4 ? 2 : 1, got = [];
+    for (let i = 0; i < n; i++) { const a = piece("acc", accLv); if (a && !got.includes(a)) got.push(a); }
+    return got;
+  };
+  const legsFor = (covered, lv, p) => {
+    const l = locked("legs");
+    if (l !== null) return l;
+    return !LEGWEAR.test(covered) && Math.random() < p ? piece("legs", lv) : "";
+  };
+  const outerPiece = () => fixArticles(piece("outer", "sfw", /stole|bolero|cape|mantle|shawl/).replace(/\bopen /, ""));
+
+  if (level === "sfw" || level === "spicy") {
+    const spicy = level === "spicy";
+    // At Spicy, at least one of top and bottom is a spicy piece.
+    const topLv = spicy ? (Math.random() < 0.7 ? "spicy" : "sfw") : "sfw";
+    const botLv = spicy ? (topLv === "sfw" || Math.random() < 0.6 ? "spicy" : "sfw") : "sfw";
+    const lt = locked("top"), lb = locked("bottom"), ld = locked("dress");
+    let base;
+    if (ld) base = [ld];
+    else if (lt || lb) base = [lt ?? piece("top", topLv), lb ?? piece("bottom", botLv)];
+    else if (allowed("dress") && Math.random() < (spicy ? 0.45 : 0.35))
+      base = [spicy ? (Math.random() < 0.55 ? piece("set", "spicy") : piece("dress", "spicy")) : piece("dress", "sfw")];
+    else base = [allowed("top") ? piece("top", topLv) : "", allowed("bottom") ? piece("bottom", botLv) : ""];
+    let outer = locked("outer");
+    if (outer === null) outer = Math.random() < layerP ? piece("outer", "sfw") : "";
+    if (outer && spicy && /\b(bra|bikini|set|bralette|panties|thong|lingerie)\b/.test(base.join(" "))) outer = outerPiece() + " worn open";
+    const legs = legsFor(base.join(" "), spicy ? ["spicy", "sfw"] : "sfw", spicy ? legP + 0.2 : legP);
+    const parts = [...base, outer, legs, ...accs()].filter(Boolean);
+    return parts.length ? "wearing " + joinAnd(parts) : "";
   }
-  const legs = () => Math.random() < legP + 0.15 ? get("legs", "spicy") : "";
-  const r = Math.random();
+
   if (level === "nsfw") {
-    if (r < 0.2) { const l = legs(); return l ? `nude except for ${l}` : "completely nude"; }
-    if (r < 0.42) { const b = get("bottom", Math.random() < 0.5 ? "spicy" : "sfw"); return `topless, wearing only ${joinAnd([b, LEGWEAR.test(b) ? "" : legs()])}`; }
-    if (r < 0.6) return `nude, ${outerLoose()} slipping off her shoulders`;
-    if (r < 0.74) return `topless, with ${get("dress", "sfw")} pulled down to her waist`;
-    if (r < 0.86) return `nude, wearing only ${outerLoose()} hanging open`;
-    return `nearly nude in a completely see-through ${sheerColor()}${rand(SHEER)}`;
+    // Breasts are always bare. She may keep a bottom on, or have a top or dress pushed out of the way.
+    const ld = locked("dress"), lt = locked("top"), lb = locked("bottom");
+    const r = Math.random();
+    let pulled = "";
+    if (ld || (ld === null && !lt && allowed("dress") && r < 0.12)) pulled = `${ld || piece("dress", ["sfw", "spicy"], NOT_PULLABLE)} pulled down to her waist`;
+    else if (lt || (lt === null && allowed("top") && r < 0.24)) pulled = `${lt || piece("top", ["sfw", "spicy"], NOT_PULLABLE)} pushed up over her bare breasts`;
+    if (!pulled && !lb && Math.random() < 0.1) {
+      const c = state.locks.outfitColor === NONE ? "" : (state.locks.outfitColor || rand(COLORS)) + " ";
+      return `nearly nude in a completely see-through ${c}${rand(SHEER)}`;
+    }
+    let bottom = "";
+    if (!/pulled down to her waist/.test(pulled)) {
+      bottom = lb ?? (allowed("bottom") && Math.random() < 0.5 ? (Math.random() < 0.55 ? piece("panties", "spicy") : piece("bottom", ["sfw", "spicy"])) : "");
+    }
+    let outer = locked("outer");
+    if (outer === null) outer = Math.random() < 0.25 ? outerPiece() : "";
+    if (outer) outer += rand([" hanging open", " slipping off her shoulders", " draped over her shoulders"]);
+    const legs = legsFor(bottom, "spicy", legP + 0.15);
+    const extras = [outer, legs, ...accs()].filter(Boolean);
+    if (pulled && /pulled down to her waist/.test(pulled)) return `topless, with ${pulled}${extras.length ? ", wearing " + joinAnd(extras) : ""}`;
+    if (pulled) return `wearing ${joinAnd([pulled, bottom, ...extras])}${bottom ? "" : ", nude below the waist"}`;
+    if (bottom) return `topless, wearing only ${joinAnd([bottom, ...extras])}`;
+    return extras.length ? `nude except for ${joinAnd(extras)}` : "completely nude";
   }
-  // Explicit: every version leaves her breasts and pussy bare.
-  const bare = rand(BARE_BOTH);
-  if (r < 0.14) return rand(["completely naked", "fully nude", "totally naked, not a stitch of clothing"]);
-  if (r < 0.26) return `naked except for ${get("legs", "spicy")}`;
-  if (r < 0.36) return `naked except for ${rand(EXPLICIT_ACCENTS)}`;
-  if (r < 0.52) return `wearing only ${get("set", "explicit")}, ${bare}`;
-  if (r < 0.62) return `with ${get("top", Math.random() < 0.5 ? "spicy" : "sfw", NOT_PULLABLE)} pushed up over her bare breasts and ` +
-    `${get("bottom", Math.random() < 0.5 ? "spicy" : "sfw")} pulled down to her knees, her pussy exposed`;
-  if (r < 0.72) return `with ${get("dress", Math.random() < 0.5 ? "spicy" : "sfw", NOT_PULLABLE)} hiked up around her waist and pulled down off her breasts, no underwear, ${bare}`;
-  if (r < 0.82) return `wearing only ${outerLoose()} hanging wide open with nothing underneath, ${bare}`;
-  if (r < 0.91) return styles.some(x => ["beach", "boho"].includes(x))
-    ? fillGarment(`wearing a {c} bikini with the top pulled off her breasts and the bottoms pulled aside, ${bare}`)
-    : fillGarment(`wearing a {c} lace bra pulled down under her breasts and matching panties pulled aside, ${bare}`);
-  return `nude under a completely see-through ${sheerColor()}${rand(SHEER)}, nipples and pussy clearly visible`;
+
+  // Explicit: breasts and pussy are always bare. Each slot is bare, an open piece, or a piece pulled out of the way.
+  const ld = locked("dress"), lt = locked("top"), lb = locked("bottom");
+  const pieces = [];
+  if (ld) pieces.push(`${ld} hiked up around her waist and pulled down off her breasts, no underwear`);
+  else if (Math.random() < 0.1 && lt === null && lb === null) pieces.push(piece("xfull", "explicit"));
+  else {
+    const rt = Math.random();
+    if (lt) pieces.push(`${lt} pushed up over her bare breasts`);
+    else if (allowed("top")) {
+      if (rt < 0.15) pieces.push(piece("xtop", "explicit"));
+      else if (rt < 0.3) pieces.push(`${piece("top", ["sfw", "spicy"], NOT_PULLABLE)} pushed up over her bare breasts`);
+      else if (rt < 0.45) pieces.push(fillGarment(rand(["a {c} lace bra pulled down under her breasts", "a {c} bikini top pulled off her breasts",
+        "a {c} satin bra pulled down under her breasts"])));
+    }
+    const rb = Math.random();
+    if (lb) pieces.push(`${lb} ${/panties|thong|briefs|bikini|g-string/.test(lb) ? "pulled aside" : "pulled down to her knees"}`);
+    else if (allowed("bottom")) {
+      if (rb < 0.15) pieces.push(piece("xbottom", "explicit"));
+      else if (rb < 0.3) pieces.push(`${piece("panties", "spicy")} pulled aside`);
+      else if (rb < 0.45) pieces.push(`${piece("bottom", ["sfw", "spicy"])} pulled down to her knees`);
+    }
+  }
+  let outer = locked("outer");
+  if (outer === null) outer = Math.random() < 0.2 ? outerPiece() + " hanging wide open" : "";
+  const legs = legsFor(pieces.join(" "), "spicy", 0.4);
+  const extras = [outer, legs, ...accs()].filter(Boolean);
+  if (!pieces.length) return extras.length ? `naked except for ${joinAnd(extras)}` : rand(["completely naked", "fully nude", "totally naked, not a stitch of clothing"]);
+  return `wearing ${joinAnd([...pieces, ...extras])}, ${rand(BARE_BOTH)}`;
 }
 
 /* Mixes a mood with a mouth, eyes, cheeks and brows. Sometimes blends two moods ("playful yet shy"). */
@@ -1833,13 +1613,14 @@ function buildPose(level, type, di, outfit) {
   const base = rand(POSE_BASE[t]);
   const extras = [];
   const group = t === "lying" ? "lying" : t === "sitting" ? "seated" : "upright";
-  const arms = leveled(POSE_ARMS[group], level).filter(okForOutfit);
+  const closed = /crossed|tucked|drawn up|together|cross-legged/.test(base); // legs closed: no "spread" arms or legs
+  const arms = leveled(POSE_ARMS[group], level).filter(okForOutfit).filter(x => !(closed && /spread|apart/.test(x)));
   if (arms.length && !/\b(hands?|arms?)\b/.test(base)) extras.push(rand(arms));
   if (level !== "sfw" && Math.random() < 0.5 && !/arch/.test(base)) extras.push(rand(leveled({ sfw: [], ...POSE_TORSO }, level)));
   const h = Math.random() < 0.7 ? head(base) : "";
   if (h) extras.push(h);
   const legsFree = !/\b(feet|foot|leg|legs|knee|knees|stance|thighs)\b/.test(base + " " + extras.join(" "));
-  if (level === "explicit" && legsFree && !["portrait", "action"].includes(t) && Math.random() < 0.6) extras.push(rand(POSE_SPREAD));
+  if (level === "explicit" && legsFree && !closed && !["portrait", "action"].includes(t) && Math.random() < 0.6) extras.push(rand(POSE_SPREAD));
   else if (["standing", "leaning", "lying"].includes(t) && legsFree && Math.random() < 0.35) extras.push(rand(POSE_LEGS));
   return { pose: base, extras: extras.slice(0, maxExtras) };
 }
@@ -1943,15 +1724,15 @@ function makeParts(idea) {
   let bust = "";
   if (level !== "sfw" || (state.locks.bust && state.locks.bust !== RANDOM)) bust = pick("bust", BUST);
 
-  // Outfit style: the theme's clothes, or a style picked in the Outfit menu (which always mixes pieces).
-  const os = state.outfitStyle || "theme";
-  const wearStyles = os === "theme" ? (look.wear || ["casual"]) : [os === "any" ? rand(OUTFIT_STYLES)[0] : os];
-  const sigPool = os === "theme" ? look.outfits[level]
-    : THEMES.filter(t => t.wear && t.wear[0] === wearStyles[0]).flatMap(t => t.outfits[level]);
-  const outfitMode = mixMode("outfit", state.mixOutfit || os !== "theme");
-  const outfit = outfitMode === "build" ? buildOutfit(look, level, di, wearStyles, sigPool)
-    : outfitMode === "skip" ? "" : pick("outfit", look.outfits[level], 1);
-  const accessory = pick("accessory", look.acc);
+  const ethnicity = pick("ethnicity", ETHNICITY);
+  const skinTone = !ethnicity || (state.locks.skinTone || RANDOM) !== RANDOM ? pick("skinTone", SKIN_TONE) : "";
+  const face = pick("face", FACE);
+  const lips = /\blips\b/.test(face) && !state.locks.lips ? "" : pick("lips", LIPS);
+  const butt = level !== "sfw" || (state.locks.butt && state.locks.butt !== RANDOM) ? pick("butt", BUTT) : "";
+
+  // Clothing is built one piece at a time from the pools for this content level. There are no ready-made outfits.
+  const outfit = skipRandom("outfit") ? "" : buildClothing(level, di);
+  const accessory = pick("accessory", look.acc); // now and then, a prop from the theme
   const jewelry = JEWELRY_WORDS.test(outfit + " " + accessory) && !state.locks.jewelry ? "" : pick("jewelry", JEWELRY);
 
   const exprMode = mixMode("expression", state.mixExpr);
@@ -1970,9 +1751,12 @@ function makeParts(idea) {
   const framing = pick("framing", FRAMING, 1);
   let shoes = "";
   const feetVisible = framing === "full body shot" || (!framing && (hasKw(low, "full body") || Math.random() < 0.3));
-  if (state.locks.shoes) shoes = pick("shoes", []);
-  else if (feetVisible && !SHOE_WORDS.test(outfit + " " + accessory))
-    shoes = pick("shoes", os === "theme" ? (look.shoes || PLAIN.shoes) : (STYLE_SHOES[wearStyles[0]] || PLAIN.shoes));
+  const shoeLock = state.locks.shoes || RANDOM;
+  if (shoeLock !== RANDOM) shoes = shoeLock === NONE ? "" : fillGarment(shoeLock);
+  else if (feetVisible && !SHOE_WORDS.test(outfit + " " + accessory) && !skipRandom("shoes") && Math.random() < prob("shoes")) {
+    const bare = (level === "nsfw" || level === "explicit") && Math.random() < 0.25;
+    shoes = bare ? piece("shoes", "nsfw") : piece("shoes", level === "sfw" ? "sfw" : ["spicy", "sfw", "spicy"]);
+  }
 
   // What's bare decides whether nipples and pubic hair are described (NSFW and Explicit only).
   let exposed = { top: false, bottom: false };
@@ -1986,6 +1770,7 @@ function makeParts(idea) {
   const bareText = [outfit, ...intimate, idea].join(" ").toLowerCase();
   const bareTags = level !== "explicit" ? [] :
     [exposed.top && !/nipple/.test(bareText) ? "nipples" : "", exposed.bottom && !/pussy/.test(bareText) ? "pussy" : ""];
+  const sheen = (exposed.top || exposed.bottom || (state.locks.sheen && state.locks.sheen !== RANDOM)) ? pick("sheen", SHEEN) : "";
 
   const style = STYLES[state.style];
   let angle = "";
@@ -2001,12 +1786,10 @@ function makeParts(idea) {
   const charPool = look.chars || [];
 
   return {
-    label: os === "theme" ? label : `${label} · ${OUTFIT_STYLE_NAME[wearStyles[0]].replace(/^\S+\s/, "")} outfit`, age,
-    ethnicity: pick("ethnicity", ETHNICITY),
+    label, age, ethnicity, skinTone, face, lips, butt, sheen,
     character: pick("character", charPool, state.theme === "mix" ? prob("character") * 0.6 : prob("character")),
     hair,
     eyes: pick("eyes", EYES),
-    face: pick("face", FACE),
     details: pickN("details", SKIN, nDetails),
     makeup: pick("makeup", MAKEUP),
     nails: pick("nails", NAILS),
@@ -2014,9 +1797,9 @@ function makeParts(idea) {
     bodyDetail: pick("bodyDetail", BODY_DETAIL),
     bust, intimate: intimate.filter(Boolean), bareTags: bareTags.filter(Boolean),
     expression, gaze, outfit, jewelry, accessory, shoes, pose, poseExtras,
-    setting: pick("setting", scene.settings, 1),
-    bg: sceneFits ? pickN("bg", scene.bg, di === 2 ? 2 : 1) : [],
-    lighting: pick("lighting", lightPool, 1),
+    setting: pick("setting", scene.settings),
+    bg: sceneFits ? pickN("bg", scene.bg, 1) : [],
+    lighting: pick("lighting", lightPool),
     mood: pick("mood", leveled(MOOD, level)),
     palette: pick("palette", PALETTE),
     atmos, framing, angle, comp, lens, skinReal,
@@ -2048,8 +1831,8 @@ function buildTags(p, idea) {
   if (p.age) out.push(`${p.age} years old`);
   if (p.character) out.push(p.character);
   if (idea) out.push(state.emphasize ? weightIdea(idea) : idea);
-  out.push(p.hair, p.eyes, p.face, ...p.details, p.makeup, p.nails, p.body, p.bodyDetail, p.bust, ...p.intimate, ...p.bareTags,
-    p.expression, p.outfit, p.jewelry, p.accessory, p.shoes, p.pose, ...p.poseExtras, p.gaze,
+  out.push(p.hair, p.eyes, p.face, p.lips, ...p.details, p.skinTone, p.makeup, p.nails, p.body, p.bodyDetail, p.bust, p.butt,
+    ...p.intimate, ...p.bareTags, p.sheen, p.expression, p.outfit, p.jewelry, p.accessory, p.shoes, p.pose, ...p.poseExtras, p.gaze,
     p.setting, ...p.bg, p.lighting, p.mood, p.palette, p.atmos,
     p.framing, p.angle, p.comp, p.lens, p.skinReal);
   return tidy(out.filter(Boolean).join(", "));
@@ -2064,12 +1847,12 @@ function buildNatural(p, idea) {
   S.push(subj + ".");
   if (idea) S.push(cap(idea.replace(/[.!\s]+$/, "")) + ".");
 
-  const bodyExtras = joinAnd([p.bodyDetail, p.bust]);
+  const bodyExtras = joinAnd([p.bodyDetail, p.bust, p.butt]);
   const bodyBit = p.body ? `${art(p.body)} ${p.body}${bodyExtras ? " with " + bodyExtras : ""}` : bodyExtras;
-  const look = [p.hair, p.eyes, bodyBit, ...p.intimate].filter(Boolean);
+  const look = [p.hair, p.eyes, p.skinTone, bodyBit, ...p.intimate].filter(Boolean);
   if (look.length) S.push(`She has ${joinAnd(look)}.`);
 
-  const features = [p.face, ...p.details, p.makeup, p.nails].filter(Boolean);
+  const features = [p.face, p.lips, ...p.details, p.makeup, p.nails, p.sheen].filter(Boolean);
   if (features.length && p.expression) S.push(`Her features include ${joinAnd(features)}, and she has ${p.expression}.`);
   else if (features.length) S.push(`Her features include ${joinAnd(features)}.`);
   else if (p.expression) S.push(`She has ${p.expression}.`);
@@ -2126,14 +1909,26 @@ const LOCK_GROUPS = [
   { title: "👩 Her look", cats: [["age", "Age"], ["ethnicity", "Ethnicity / look"], ["character", "Character type"],
     ["hairColor", "Hair color"], ["hairStyle", "Hairstyle"], ["eyes", "Eyes"], ["face", "Face features"],
     ["details", "Skin & tattoos"], ["makeup", "Makeup"], ["nails", "Nails"], ["body", "Body type"],
-    ["bodyDetail", "Body detail"], ["bust", "Bust"], ["nipples", "Nipples (NSFW & Explicit)"], ["pubic", "Pubic hair (Explicit)"]] },
-  { title: "👗 Outfit", cats: [["outfit", "Outfit"], ["outfitColor", "Outfit color (mixed outfits)"], ["jewelry", "Jewelry"],
-    ["accessory", "Accessory"], ["shoes", "Shoes"]] },
+    ["bodyDetail", "Body detail"], ["bust", "Bust"], ["lips", "Lips"], ["skinTone", "Skin tone"], ["butt", "Butt (Spicy and up)"],
+    ["sheen", "Bare skin (NSFW and up)"], ["nipples", "Nipples (NSFW and up)"], ["pubic", "Pubic hair (Explicit)"]] },
+  { title: "👗 Clothing (each piece is picked on its own)", cats: [["top", "Top"], ["bottom", "Bottom"], ["dress", "Dress, set or one-piece"],
+    ["outer", "Outer layer"], ["legs", "Legwear"], ["shoes", "Shoes"], ["wearAcc", "Clothing accessory"], ["outfitColor", "Clothing color"],
+    ["jewelry", "Jewelry"], ["accessory", "Prop from the theme"]] },
   { title: "💃 Pose & mood", cats: [["pose", "Exact pose"], ["expression", "Expression"], ["gaze", "Gaze"], ["mood", "Mood"]] },
   { title: "📸 Scene & camera", cats: [["setting", "Setting"], ["bg", "Background detail"], ["lighting", "Lighting"],
     ["palette", "Color palette"], ["framing", "Framing"]] },
 ];
 
+/* Lock options for clothing: the piece without its color (the color is still random, or set by the Clothing color lock). */
+const pieceLabel = t => tidy(t.replace(/\{c(?::[^}]*)?\}/g, "")).replace(/^(a|an) (\S)/, (m, a, c) => art(c) + " " + c);
+function wardrobeOpts(kinds, lvs) {
+  const names = { top: "Tops", bottom: "Bottoms", panties: "Panties & bikini bottoms", dress: "Dresses & one-pieces", set: "Sets",
+    outer: "Outer layers", legs: "Legwear", acc: "Accessories", shoes: "Shoes" };
+  return kinds.flatMap(k => lvs.map(lv => ({
+    label: `${names[k]} · ${lv === "sfw" ? "SFW" : lv === "spicy" ? "Spicy" : "NSFW"}`,
+    items: WARDROBE.filter(g => g.kind === k && g.lv === lv).map(g => [g.t, pieceLabel(g.t)]),
+  }))).filter(g => g.items.length);
+}
 function optionGroups(key) {
   const lv = state.level;
   const th = THEME_BY_ID[state.theme] || null; // null for "random" and "mix"
@@ -2155,11 +1950,20 @@ function optionGroups(key) {
     case "bust": return [{ items: BUST }];
     case "nipples": return [{ items: NIPPLES }];
     case "pubic": return [{ items: PUBIC }];
-    case "outfit": return fromThemes(t => t.outfits[lv]);
+    case "top": return wardrobeOpts(["top"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
+    case "bottom": return wardrobeOpts(lv === "sfw" ? ["bottom"] : ["bottom", "panties"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
+    case "dress": return wardrobeOpts(["dress", "set"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
+    case "outer": return wardrobeOpts(["outer"], ["sfw"]);
+    case "legs": return wardrobeOpts(["legs"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
+    case "wearAcc": return wardrobeOpts(["acc"], lv === "sfw" ? ["sfw"] : lv === "spicy" ? ["spicy", "sfw"] : ["nsfw", "spicy", "sfw"]);
+    case "lips": return [{ items: LIPS }];
+    case "skinTone": return [{ items: SKIN_TONE }];
+    case "butt": return [{ items: BUTT }];
+    case "sheen": return [{ items: SHEEN }];
     case "outfitColor": return [{ items: COLORS }];
     case "jewelry": return [{ items: JEWELRY }];
     case "accessory": return fromThemes(t => t.acc);
-    case "shoes": return fromThemes(t => t.shoes || []);
+    case "shoes": return wardrobeOpts(["shoes"], lv === "sfw" ? ["sfw"] : lv === "spicy" ? ["spicy", "sfw"] : ["nsfw", "spicy", "sfw"]);
     case "pose": {
       const pool = posePool(lv, state.poseType);
       return POSE_TYPES.map(([id, name]) => ({ label: name, items: pool.filter(p => p[0] === id).map(p => p[2]) }))
@@ -2228,9 +2032,6 @@ function fillSelect(sel, entries, value) {
 }
 
 function renderThemeHint() { $("#themeHint").textContent = THEME_HINTS[state.theme] || ""; }
-function renderOutfitHint() {
-  $("#outfitHint").textContent = OUTFIT_HINTS[state.outfitStyle] || "Always this clothing style, whatever the theme.";
-}
 
 function renderSegs() {
   document.querySelectorAll("#level button").forEach(b => b.classList.toggle("on", b.dataset.v === state.level));
@@ -2355,12 +2156,11 @@ function init() {
   fillSelect($("#format"), Object.entries(FORMATS).map(([k, v]) => [k, v.name]), state.format);
   fillSelect($("#theme"), [...THEME_MODES, { group: "Themes", items: THEMES.map(t => [t.id, t.name]) }], state.theme);
   fillSelect($("#poseType"), [["random", "🎲 Any pose"], ...POSE_TYPES], state.poseType);
-  fillSelect($("#outfitStyle"), [...OUTFIT_MODES, { group: "Clothing styles", items: OUTFIT_STYLES }], state.outfitStyle);
   $("#count").value = String(state.count);
   $("#fill").checked = state.fill;
   $("#emphasize").checked = state.emphasize;
   $("#quality").checked = state.quality;
-  renderSegs(); renderThemeHint(); renderOutfitHint(); buildLocks(); renderFavs();
+  renderSegs(); renderThemeHint(); buildLocks(); renderFavs();
 
   const chips = $("#chips");
   for (const ex of EXAMPLES) {
@@ -2375,9 +2175,8 @@ function init() {
   $("#format").onchange = e => { state.format = e.target.value; saveState(); };
   $("#theme").onchange = e => { state.theme = e.target.value; renderThemeHint(); buildLocks(); };
   $("#poseType").onchange = e => { state.poseType = e.target.value; buildLocks(); };
-  $("#outfitStyle").onchange = e => { state.outfitStyle = e.target.value; renderOutfitHint(); saveState(); };
   $("#count").onchange = e => { state.count = Number(e.target.value) || 1; saveState(); };
-  for (const k of ["fill", "emphasize", "quality", "camera", "mixOutfit", "mixPose", "mixExpr", "mixHair"]) {
+  for (const k of ["fill", "emphasize", "quality", "camera", "mixPose", "mixExpr", "mixHair"]) {
     $("#" + k).checked = state[k];
     $("#" + k).onchange = e => { state[k] = e.target.checked; saveState(); };
   }
@@ -2390,7 +2189,7 @@ function init() {
 
 // Exposed for testing in the browser console.
 window.NF = { generateOne, checkIdea, normalizeIdea, get state() { return state; }, THEMES, PLAIN, STYLES, FORMATS, POSES, POSE_TYPES,
-  WARDROBE, buildOutfit, buildHair, buildExpression, buildPose, exposure, OUTFIT_STYLES, LENSES };
+  WARDROBE, buildClothing, piece, buildHair, buildExpression, buildPose, exposure, LENSES, SCHOOL_LOOK };
 init();
 </script>
 </body>
