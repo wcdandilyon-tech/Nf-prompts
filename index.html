@@ -53,11 +53,12 @@
   .row .wide{grid-column:1/-1}
   .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
   .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:8px 4px;border-radius:8px;cursor:pointer}
-  .seg button.on[data-v=sfw]{background:var(--sfw);color:#06281a}
-  .seg button.on[data-v=spicy]{background:var(--spicy);color:#3a2300}
-  .seg button.on[data-v=nsfw]{background:var(--nsfw);color:#3a0009}
-  .seg button.on[data-v=explicit]{background:var(--explicit);color:#2a0033}
-  .seg button.on[data-v=all]{background:linear-gradient(90deg,var(--sfw),var(--spicy),var(--nsfw),var(--explicit));color:#1a0820}
+  #gate{position:fixed;inset:0;z-index:50;background:rgba(8,4,14,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+  #gate[hidden]{display:none}
+  .gatebox{max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .gatebox h2{margin:0 0 10px}
+  .gatebox p{color:var(--muted);line-height:1.5;margin:0 0 16px}
+  .hint.pool{margin:0 0 12px}
   .seg button.on[data-v=simple],.seg button.on[data-v=detailed],.seg button.on[data-v=max]{background:var(--accent);color:#22062f}
   .toggles{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;color:var(--muted);font-size:14px}
   .toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
@@ -81,7 +82,6 @@
   .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
   .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
   .tag.lv-sfw{color:var(--sfw)} .tag.lv-spicy{color:var(--spicy)} .tag.lv-nsfw{color:var(--nsfw)} .tag.lv-explicit{color:var(--explicit)}
-  .seg#level button{padding:8px 2px;font-size:14px}
   .seg#detail button{flex:1 1 auto;padding:8px 3px;font-size:13.5px}
   .phead{display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px}
   .out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;resize:none;overflow:hidden}
@@ -115,13 +115,8 @@
   </section>
 
   <section class="card">
+    <div class="hint pool">🎲 Every prompt is drawn from one random pool, from fully dressed to fully explicit. The colored tag on each result shows how far it went.</div>
     <div class="row">
-      <div class="wide">
-        <span class="lbl">Content</span>
-        <div class="seg" id="level">
-          <button data-v="sfw">SFW</button><button data-v="spicy">Spicy</button><button data-v="nsfw">NSFW</button><button data-v="explicit">Explicit</button><button data-v="all" title="Every part draws from all four levels">🎲 All</button>
-        </div>
-      </div>
       <div>
         <span class="lbl">Detail</span>
         <div class="seg" id="detail">
@@ -148,7 +143,7 @@
       <label><input type="checkbox" id="mixExpr"> Expressions</label>
       <label><input type="checkbox" id="mixHair"> Hairstyles</label>
     </div>
-    <div class="hint">When on, each one is built from random parts (arms and head, mouth and eyes, cut and bangs) instead of a fixed list. Clothing is always picked one piece at a time.</div>
+    <div class="hint">When on, each one is built from random parts (arms and head, mouth and eyes, cut and bangs) instead of a fixed list. Clothing is always picked one piece at a time, or now and then as one full look.</div>
     <details id="fine">
       <summary>🎛️ Fine-tune <span class="muted">(optional: lock any detail, the rest stays random)</span></summary>
       <div class="grid" id="locks"></div>
@@ -167,12 +162,23 @@
   </section>
 
   <footer>
-    <b>Adults only.</b> Every prompt describes a fictional adult woman (21+). Words that suggest a minor,
+    <b>Adults only.</b> Prompts can include nudity and explicit content. Every prompt describes a fictional adult woman (21+). Words that suggest a minor,
     non-consent, a real identifiable person, animals or incest are blocked, “girl” is rewritten as “woman”, and the negative
     prompt always excludes childlike results. Saved prompts stay in this browser only.
   </footer>
 </div>
 <div id="toast"></div>
+<div id="gate" hidden>
+  <div class="gatebox">
+    <h2>🔞 Adults only</h2>
+    <p id="gateText">This generator writes prompts that can include nudity and explicit content. Every prompt describes a fictional adult woman (21+).
+      Confirm you are 18 or older to continue.</p>
+    <div class="actions">
+      <button id="gateYes" class="btn hot">I'm 18 or older</button>
+      <button id="gateNo" class="btn ghost">Leave</button>
+    </div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -1042,6 +1048,30 @@ W("shoes", "sfw", ["{c} sneakers", "chunky {c} sneakers", "high-top sneakers", "
 W("shoes", "spicy", ["strappy {c} stiletto heels", "{c} thigh-high boots", "{c} patent stilettos", "{c} platform heels", "clear lucite heels",
   "{c} over-the-knee boots", "{c} satin heeled slippers", "ankle-strap {c} stilettos", "lace-up stiletto boots"]);
 W("shoes", "nsfw", ["barefoot", "bare feet with painted toenails"]);
+/* Full looks: one item that covers her whole outfit, used now and then instead of separate pieces. */
+W("attire", "sfw", ["a {c} tailored pantsuit", "a {c} three-piece suit with a waistcoat", "a {c} skirt suit with a fitted jacket",
+  "a {c} silk qipao with gold embroidery", "a {c} silk kimono tied with an obi sash", "a {c} velour tracksuit", "a {c} matching sweatsuit",
+  "a {c} yoga set with a sports bra and leggings", "a {c} tennis dress with a matching visor", "a {c} ski suit with a fur-trimmed hood",
+  "a {c} leather motorcycle suit", "a {c} racing jumpsuit with sponsor patches", "a white lab coat over a {c} sheath dress",
+  "a {c} ballgown with a full tulle skirt", "a {c} sari with gold borders", "a {c} lehenga with mirror work", "a {c} hanbok with a long skirt",
+  "a {c} flamenco dress with tiers of ruffles", "a {c} pirate outfit with a corset and a long coat", "a {c} cowgirl outfit with a fringed vest",
+  "a {c} safari outfit with a utility belt", "a {c} equestrian outfit with jodhpurs and riding boots", "a sleek {c} sci-fi bodysuit with glowing seams",
+  "a {c} medieval gown with a laced bodice", "a {c} Victorian dress with a high lace collar", "a {c} 1950s swing dress with a petticoat",
+  "a {c} 1920s flapper dress with fringe and a feather headband", "a {c} disco jumpsuit with flared legs", "a {c} boiler suit with the sleeves rolled up",
+  "denim overalls over a {c} tank top", "a {c} hiking outfit with a fleece vest", "a {c} bridal gown with a long veil",
+  "a {c} ringmaster outfit with a tailcoat and top hat", "a {c} fencing suit", "a {c} chef's jacket and apron", "a {c} toga with a gold belt",
+  "a {c} Greek goddess gown with gold arm cuffs", "a {c} Grecian draped gown", "a {c} 1980s aerobics outfit with a leotard and leg warmers",
+  "a {c} mechanic's jumpsuit unzipped to the waist over a tank top", "a {c} ice skating dress with crystals", "a {c} gala gown with a long train"]);
+W("attire", "spicy", ["a {c} belly dancer outfit with a coin belt", "a {c} sequined showgirl costume with a feathered headdress",
+  "a {c} leather dominatrix outfit with a corset and long gloves", "a {c} latex catsuit with a zipper front", "a skimpy {c} pirate costume with a corset",
+  "a {c} cowgirl outfit with a fringed bikini top and denim micro shorts", "a {c} rave outfit with a bikini top and fishnet sleeves",
+  "a {c} Santa outfit with a fur-trimmed mini dress", "a {c} vampire costume with a corset and a high-collared cape",
+  "a {c} gladiator costume with leather straps", "a {c} burlesque costume with a corset and tassels", "a {c} pin-up swimsuit with a halter neck",
+  "a skimpy {c} Valkyrie outfit with a metal bra and a short skirt", "a {c} succubus costume with horns and a corset", "a {c} jungle explorer outfit with a cropped shirt and tiny shorts",
+  "a {c} sexy sheriff outfit with a cropped vest and hot pants", "a {c} latex racing outfit unzipped low", "a {c} lace bodystocking-style catsuit",
+  "a {c} genie costume with a jeweled bra top and sheer harem pants", "a {c} stewardess costume with a micro skirt", "a {c} mermaid costume with a shell bra",
+  "a {c} space captain costume with a cropped jacket and a micro skirt", "a {c} wrestling singlet cut high on the hips", "a {c} sexy chef costume with a tiny apron"]);
+
 /* ---------- Generated clothing: each piece is fit + color + material + garment + detail, all picked at random ----------
    [garment, materials, details key, plural?, colors (optional, replaces the random color)] */
 const GD = {
@@ -1147,17 +1177,91 @@ const GEN = {
     spicy: { fits: [], items: [["heels", "stiletto|platform|clear|ankle-strap|patent", "none", 1], ["boots", "thigh-high|over-the-knee|stiletto|patent", "none", 1]] },
   },
 };
+
+/* More garments for the generator. */
+const genAdd = (kind, lv, items, fits) => {
+  GEN[kind] = GEN[kind] || {};
+  const g = GEN[kind][lv] = GEN[kind][lv] || { fits: [], items: [] };
+  g.items.push(...items);
+  (fits || []).forEach(f => { if (!g.fits.includes(f)) g.fits.push(f); });
+};
+GD.peek = ["with a lace bra peeking out", "with a lace bra visible underneath", "with a bra strap showing"];
+GD.acc = ["with gold hardware", "with silver studs", "with a bow", "with rhinestones", "with a chain strap", "with pearls"];
+genAdd("top", "sfw", [["sweatshirt", "fleece|vintage|cropped|washed", "neck trim"], ["sports bra", "ribbed|seamless|mesh", "none"],
+  ["mock-neck top", "ribbed|jersey|knit", "sleeve"], ["sleeveless turtleneck", "ribbed|knit|cashmere", "none"], ["cowl-neck top", "satin|silk|jersey", "none"],
+  ["puff-sleeve top", "cotton|linen|satin|organza", "neck trim"], ["sports jersey", "oversized|vintage|mesh", "none"], ["vest top", "tailored|knit|linen", "trim"],
+  ["lace top", "lace|crochet|eyelet", "neck sleeve"], ["shrug", "knit|mohair|satin", "none"], ["poncho top", "knit|crochet|fringed", "none"],
+  ["rash guard", "long-sleeve|cropped|zip-up", "none"], ["camp shirt", "silk|rayon|linen", "none"], ["leotard", "ribbed|velvet|shiny", "neck sleeve"]],
+  ["tailored"]);
+genAdd("top", "spicy", [["harness top", "leather|elastic|chain", "none"], ["sheer blouse", "chiffon|organza|mesh", "peek"], ["lace bodysuit top", "lace|sheer|mesh", "lingerie"],
+  ["triangle bikini top", "string|metallic|crochet", "none"], ["cut-out top", "jersey|latex|ribbed", "none"], ["corset bra", "satin|lace|leather", "lingerie"],
+  ["unbuttoned shirt", "oversized|silk|linen|satin", "none"], ["micro crop top", "ribbed|mesh|latex|sequined", "none"], ["fishnet top", "fishnet|crochet", "none"]]);
+genAdd("bottom", "sfw", [["slip skirt", "satin|silk|bias-cut", "skirt"], ["tulle skirt", "tulle|layered", "none"], ["denim skirt", "mini|midi|maxi|distressed", "skirt"],
+  ["capri pants", "linen|cotton|stretch", "pants", 1], ["flare pants", "ribbed|knit|velvet|stretch", "pants", 1], ["sweatpants", "fleece|cotton|cropped", "pants", 1],
+  ["cycling shorts", "spandex|ribbed|seamless", "none", 1], ["yoga pants", "seamless|ribbed|flared", "none", 1], ["track pants", "nylon|satin|velour", "pants", 1],
+  ["harem pants", "silk|linen|jersey", "pants", 1], ["balloon skirt", "taffeta|satin|cotton", "none"], ["leather skirt", "mini|midi|wrap", "skirt"],
+  ["skort", "linen|denim|tailored", "none"], ["palazzo pants", "silk|chiffon|linen", "pants", 1], ["sailcloth shorts", "cotton|linen", "pants", 1]],
+  ["mid-rise", "cropped", "slouchy"]);
+genAdd("bottom", "spicy", [["cheeky shorts", "denim|satin|lace|velvet", "pants", 1], ["lace shorts", "lace|sheer|satin", "under", 1],
+  ["high-cut briefs", "lace|satin|mesh|cotton", "under", 1], ["boyshorts", "lace|satin|cotton", "under", 1], ["vinyl mini skirt", "glossy|wet-look", "skirt"],
+  ["string bikini bottoms", "metallic|crochet|ribbed", "under", 1], ["slit maxi skirt", "sheer|jersey|satin", "skirt"],
+  ["fishnet shorts", "fishnet|mesh", "none", 1], ["chaps over a thong", "leather|suede", "none", 1]]);
+genAdd("dress", "sfw", [["tea dress", "chiffon|crepe|cotton", "dress"], ["sheath dress", "crepe|wool|satin|ponte", "dress"], ["tulle gown", "tulle|layered|sparkly", "dress"],
+  ["tiered dress", "cotton|chiffon|linen", "dress"], ["shift dress", "crepe|tweed|linen", "dress"], ["tuxedo dress", "tailored|satin-lapel", "none"],
+  ["mermaid gown", "satin|sequined|velvet|lace", "dress"], ["off-the-shoulder dress", "chiffon|satin|knit", "dress"], ["one-shoulder dress", "satin|jersey|crepe", "dress"],
+  ["tank dress", "ribbed|jersey|knit", "none"], ["t-shirt dress", "oversized|cotton|jersey", "none"], ["qipao", "silk|brocade|velvet|satin", "dress"],
+  ["skater dress", "jersey|knit|scuba", "dress"], ["peplum dress", "crepe|satin|ponte", "dress"], ["blazer dress", "tailored|double-breasted|pinstriped", "none"]],
+  ["sleek", "voluminous", "structured", "tiered"]);
+genAdd("dress", "spicy", [["cut-out dress", "jersey|latex|satin|knit", "sexydress"], ["chainmail mini dress", "gold-tone|silver-tone|gunmetal", "none", 0, "-"],
+  ["fishnet dress", "fishnet|mesh|crochet", "none"], ["sheer maxi dress", "chiffon|mesh|lace", "sexydress"], ["corset mini dress", "latex|leather|lace|satin", "sexydress"],
+  ["slip", "silk|satin|sheer", "lingerie"], ["bandage dress", "bandage|ribbed", "sexydress"], ["lace-up dress", "leather|suede|jersey", "sexydress"],
+  ["micro dress", "sequined|metallic|latex|mesh", "sexydress"], ["bodycon catsuit", "glossy|ribbed|velvet", "none"]], ["clingy"]);
+genAdd("set", "sfw", [["matching knit set", "ribbed|cable-knit|crochet|waffle-knit", "none"], ["co-ord set", "linen|satin|tweed|denim|silk", "none"],
+  ["pajama set", "silk|satin|flannel|cotton", "trim"], ["tracksuit", "velour|nylon|satin|terry", "none"], ["two-piece suit", "tailored|tweed|linen|velvet", "none"],
+  ["crop top and skirt set", "knit|satin|tweed|sequined", "none"], ["workout set", "seamless|ribbed|mesh", "none"]], ["matching", "relaxed", "fitted"]);
+genAdd("set", "spicy", [["sports bra and booty shorts set", "ribbed|seamless|shiny", "none"], ["bralette and shorts set", "lace|satin|silk", "lingerie"],
+  ["crop top and micro skirt set", "sequined|latex|leather|vinyl", "none"], ["pajama shorts set", "satin|silk|lace-trimmed", "lingerie"],
+  ["corset and panties set", "lace|satin|leather", "lingerie"], ["bustier and thong set", "lace|satin|latex", "lingerie"], ["bikini", "high-cut|cheeky|ruched|ring-detail", "none"]]);
+genAdd("outer", "sfw", [["poncho", "knit|wool|fringed", "none"], ["duster coat", "linen|suede|leather", "outer"], ["peacoat", "wool|tweed", "outer"],
+  ["puffer jacket", "cropped|glossy|quilted", "outer"], ["shacket", "flannel|wool|corduroy", "outer"], ["fur coat", "faux|shaggy|cropped", "none"],
+  ["track jacket", "satin|nylon|velour", "none"], ["rain jacket", "glossy|vinyl", "none"], ["moto jacket", "leather|faux leather|suede", "outer"],
+  ["kimono jacket", "silk|satin|embroidered", "none"], ["cropped cardigan", "fluffy|mohair|cashmere", "none"], ["sweater vest", "cable-knit|fair isle", "none"]]);
+genAdd("legs", "sfw", [["leg warmers", "chunky-knit|ribbed|slouchy", "none", 1], ["ankle socks", "ribbed|lace-trim|slouchy", "none", 1], ["footless tights", "opaque|ribbed", "none", 1]]);
+genAdd("legs", "spicy", [["fishnets", "wide|small|torn|rhinestone", "none", 1], ["garter stockings", "lace|sheer|seamed", "none", 1]]);
+genAdd("acc", "sfw", [["beret", "wool|felt|velvet", "none"], ["wide-brim hat", "straw|felt|wool", "none"], ["baseball cap", "washed|corduroy|leather", "none"],
+  ["bucket hat", "terry|denim|nylon", "none"], ["gloves", "leather|satin|lace|fingerless|suede", "none", 1], ["scarf", "silk|cashmere|knit|chiffon", "none"],
+  ["belt", "leather|chain|studded|western|woven", "acc"], ["handbag", "leather|quilted|woven|patent", "acc"], ["sunglasses", "cat-eye|aviator|oversized|tinted|retro", "none", 1],
+  ["headband", "velvet|satin|padded|knotted", "none"], ["clutch", "beaded|satin|metallic|croc-effect", "acc"], ["tote bag", "canvas|leather|straw", "none"]]);
+genAdd("acc", "spicy", [["choker", "velvet|lace|leather|rhinestone|satin", "acc"], ["garter", "lace|satin|leather", "none"], ["harness", "leather|elastic|chain", "acc"],
+  ["opera gloves", "satin|latex|sheer|lace", "none", 1], ["corset belt", "leather|lace|satin", "none"], ["thigh harness", "leather|chain", "acc"],
+  ["body chain", "gold|silver|crystal", "none", 0, "-"], ["arm cuffs", "gold|silver|hammered brass", "none", 1, "-"]]);
+
+/* Ways to wear a covered top ("knotted at the waist"), added now and then. */
+const TOP_STYLING = [
+  [/\b(shirt|blouse|button-up|camp shirt)\b/, ["knotted at the waist", "half-tucked", "unbuttoned low", "tucked in", "with the sleeves rolled up", "worn off one shoulder"]],
+  [/\b(t-shirt|tee|sweater|sweatshirt|hoodie|cardigan|jersey|henley)\b/, ["slipping off one shoulder", "with the sleeves pushed up", "knotted at the waist", "tucked in at the front", "cropped short"]],
+  [/\b(tank top|camisole|crop top|halter top|bodysuit)\b/, ["tucked in", "with one strap slipping down", "riding up her stomach"]],
+];
+function styleTop(t) {
+  if (!t || / with |,|pushed up|pulled/.test(t) || Math.random() > 0.25) return t;
+  const rule = TOP_STYLING.find(([re]) => re.test(t));
+  if (!rule) return t;
+  const opts = rule[1].filter(o => !(/sleeve/.test(o) && /sleeve/.test(t)) && !(/crop/.test(o) && /crop/.test(t)) && !(/strap/.test(o) && /strapless/.test(t)));
+  return opts.length ? `${t} ${rand(opts)}` : t;
+}
 /* Makes one generated piece, e.g. "a cropped emerald green silk blouse with puff sleeves". */
 function genPiece(kind, lv) {
   const g = GEN[kind] && GEN[kind][lv];
   if (!g) return "";
   const [noun, mats, dkeys, plural, colors] = rand(g.items);
-  const mat = Math.random() < 0.7 ? rand(mats.split("|")) : "";
+  let mat = Math.random() < 0.7 ? rand(mats.split("|")) : "";
+  if (mat && noun.includes(mat)) mat = ""; // no "lace lace top"
   let fit = g.fits.length && Math.random() < 0.45 ? rand(g.fits) : "";
   if (fit && noun.includes(fit.slice(0, 4))) fit = ""; // no "cropped crop top" or "low-rise low-rise jeans"
   const dpool = dkeys.split(" ").flatMap(k => GD[k] || []);
   const detail = dpool.length && Math.random() < 0.35 ? rand(dpool) : "";
-  const color = colors && !state.locks.outfitColor ? (Math.random() < 0.75 ? rand(colors.split("|")) : "{c}") : "{c}";
+  const color = colors === "-" ? "" // metals and such: no color word
+    : colors && !state.locks.outfitColor ? (Math.random() < 0.75 ? rand(colors.split("|")) : "{c}") : "{c}";
   const words = uniq([fit, color, mat].filter(Boolean)).join(" ");
   return fillGarment(`${plural ? "" : "a "}${words} ${noun}${detail ? " " + detail : ""}`);
 }
@@ -1267,14 +1371,17 @@ const POSE_NEEDS = [
 function exposure(text) {
   const t = (typeof text === "string" ? text : "").toLowerCase();
   const coveredBottom = /\b(panties|thong|shorts|skirt|jeans|pants|trousers|bottoms|briefs|leggings|bikini|swimsuit|bodysuit|jumpsuit|sarong|racing suit)\b/.test(t);
-  const top = /\b(nude|naked|topless|nipples?|bare breasts|breasts (?:fully )?exposed|cupless|open-cup|see-through|pulled aside|fully exposed|nothing underneath|nothing hidden)\b/.test(t);
+  // "nude below the waist" and "panties pulled aside" say nothing about her breasts
+  const top = /\b(nude(?! below)|naked|topless|nipples?|bare breasts|breasts (?:fully )?exposed|cupless|open-cup|see-through|fully exposed|nothing underneath|nothing hidden)\b/.test(t);
   const bottom = /\b(naked|completely nude|fully nude|pussy|crotchless|bottomless|no panties|no underwear|pulled aside|fully exposed|nothing underneath|nothing hidden)\b/.test(t)
     || (/\bnude\b/.test(t) && !/\btopless\b/.test(t) && !coveredBottom);
   return { top, bottom };
 }
 const NEEDS_TOP = /breast|nipple/, NEEDS_BOTTOM = /pussy|between her (?:legs|thighs|spread thighs)|spread her cheeks/;
+const NEEDS_NUDE = /head to toe|completely nude|completely naked|bare body/; // only when she wears nothing (or just accessories)
 function poseFits(phrase, outfit) {
   if (!outfit || typeof outfit !== "string") return true;
+  if (NEEDS_NUDE.test(phrase) && !/^(completely|fully|totally) (nude|naked)|^(nude|naked) except/.test(outfit.trim())) return false;
   if (NEEDS_TOP.test(phrase) || NEEDS_BOTTOM.test(phrase)) {
     const ex = exposure(outfit);
     if (NEEDS_TOP.test(phrase) && !ex.top) return false;
@@ -1469,7 +1576,6 @@ const BLOCKS = [
   { re: /\b(celebrity|celebrities|celeb|celebs|look-?alike|deepfake|famous (?:actress|singer|model|influencer)|my (?:ex|girlfriend|wife|coworker|co-worker|neighbou?r|boss|crush|classmate|sister|cousin|friend|teacher|stepmom|step-mom|mom|mother))\b/i,
     msg: "Prompts of real, identifiable people aren't supported." },
 ];
-const NSFW_HINT = /\b(nude|naked|topless|nsfw|explicit|nipples?|bare breasts?|lingerie|undressed)\b/i;
 
 const EXAMPLES = ["redhead at a beach bar at sunset", "elf archer in an enchanted forest", "cyberpunk hacker in the neon rain",
   "goth woman in a candlelit cathedral", "blonde fitness model at the gym", "vintage pin-up with a red convertible",
@@ -1506,7 +1612,7 @@ function art(word) {
 function joinAnd(list) {
   const l = list.filter(Boolean);
   if (l.length <= 1) return l[0] || "";
-  if (l.length === 2) return l[0] + " and " + l[1];
+  if (l.length === 2) return l[0] + (/ and /.test(l[0]) ? ", and " : " and ") + l[1]; // "a dress with fringe and a headband, and tights"
   return l.slice(0, -1).join(", ") + ", and " + l[l.length - 1];
 }
 function hasKw(text, kw) {
@@ -1542,7 +1648,7 @@ function posePool(level, type, outfit) {
 
 /* ===================== STATE ===================== */
 
-const DEFAULTS = { level: "sfw", detail: "detailed", style: "photo", format: "tags", theme: "random", poseType: "random",
+const DEFAULTS = { level: "all", detail: "detailed", style: "photo", format: "tags", theme: "random", poseType: "random",
   count: 1, fill: true, emphasize: true, quality: true, camera: false,
   mixPose: true, mixExpr: true, mixHair: true, locks: {} };
 let state = loadState();
@@ -1551,7 +1657,7 @@ function loadState() {
   try {
     const s = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem("nf_settings") || "{}"));
     s.locks = s.locks || {};
-    if (![...LV, "all"].includes(s.level) || (s.level !== "sfw" && !localStorage.getItem("nf_adult_ok"))) s.level = "sfw";
+    s.level = "all"; // one random pool: there's no content picker any more
     if (!DETAILS_LV.includes(s.detail)) s.detail = DEFAULTS.detail;
     if (!STYLES[s.style]) s.style = DEFAULTS.style;
     if (!FORMATS[s.format]) s.format = DEFAULTS.format;
@@ -1588,30 +1694,37 @@ function levelsFor(level) {
 function fixArticles(s) {
   return s.replace(/\b(a|an) ([A-Za-z0-9][\w-]*)/g, (m, a, w) => art(w) + " " + w);
 }
+let colorStory = null; // set while one outfit is built: one color for everything, or two that alternate
 function fillGarment(t) {
   const lockC = state.locks.outfitColor;
-  const free = () => !NO_PRINT.test(t) && Math.random() < 0.12 ? rand(PRINTS) : rand(COLORS);
+  const free = () => colorStory ? colorStory() : !NO_PRINT.test(t) && Math.random() < 0.12 ? rand(PRINTS) : rand(COLORS);
   return fixArticles(tidy(t.replace(/\{c(?::([^}]+))?\}/g, (_, opts) =>
     lockC === NONE ? "" : lockC || (opts ? rand(opts.split("|")) : free()))));
 }
 /* Picks one clothing piece of a kind from one or more levels ("spicy" or ["spicy", "sfw"]). */
 function piece(kind, lvs, avoid) {
   const levels = [].concat(lvs);
-  // Half the time, when the generator covers this kind, make a new piece from parts instead of using the fixed list.
+  // Most of the time, when the generator covers this kind, make a new piece from parts instead of using the fixed list.
   const genLvs = levels.filter(lv => GEN[kind] && GEN[kind][lv]);
-  if (genLvs.length && Math.random() < 0.5) {
+  if (genLvs.length && Math.random() < 0.6) {
     const g = genPiece(kind, rand(genLvs));
     if (g && !(avoid && avoid.test(g))) return g;
   }
   const match = g => g.kind === kind && levels.includes(g.lv);
   let pool = WARDROBE.filter(g => match(g) && !(avoid && avoid.test(g.t)));
   if (!pool.length) pool = WARDROBE.filter(match);
-  return pool.length ? fillGarment(rand(pool).t) : "";
+  if (pool.length) return fillGarment(rand(pool).t);
+  return genLvs.length ? genPiece(kind, rand(genLvs)) : ""; // only the generator has this kind at this level
 }
 /* Skip legwear when legs are already covered (stockings, tights, pants, jeans, a jumpsuit...). */
-const LEGWEAR = /stocking|tights|garter|socks|leggings|fishnet|pants|jeans|trousers|joggers|overalls|jumpsuit|coveralls|chaps|catsuit|racing suit|flight suit|maxi|gown|floor-length|bodystocking/;
-/* A pleated skirt with a shirt and socks or loafers reads as a school uniform, so that mix is never made. */
+const LEGWEAR = /stocking|tights|garter|socks|leggings|fishnet|pants|jeans|trousers|joggers|overalls|jumpsuit|coveralls|chaps|catsuit|racing suit|flight suit|maxi|gown|floor-length|bodystocking|warmers|suit\b|jodhpurs|sari|lehenga|hanbok|singlet/;
+/* Accessory types: an outfit gets at most one of each (no cowboy hat with a baseball cap). */
+const ACC_SLOTS = [/\b(hat|cap|beret|beanie|fedora|visor|headdress|crown|tiara|circlet)\b/, /glasses/, /gloves/, /\bbelt\b/, /\b(bag|clutch|tote|purse|handbag)\b/,
+  /harness/, /\b(choker|collar)\b/, /\bgarter\b/, /\b(scarf|bandana|ribbon)\b/, /\bchain\b/, /\bcuffs?\b/, /\bmask\b/, /headband/];
+const accClash = (a, list) => list.some(x => x === a || ACC_SLOTS.some(re => re.test(a) && re.test(x)));
+/* Legwear that would cover her when she's meant to be bare below the waist. */
 const COVERS_CROTCH = /tights|pantyhose|leggings|bodystocking/;
+/* A pleated skirt with a shirt and socks or loafers reads as a school uniform, so that mix is never made. */
 const SCHOOL_LOOK = text => /pleated[^,]*skirt/.test(text) && /button-up|blouse|cardigan|sweater|socks|\btie\b(?!-)|blazer|loafers|polo/.test(text);
 /* Phrases that say plainly what is bare in Explicit prompts. */
 const BARE_BOTH = ["her breasts and pussy fully exposed", "nipples and pussy on full display", "fully exposed, nothing hidden", "her bare breasts and pussy uncovered"];
@@ -1638,7 +1751,7 @@ function clothingOnce(level, di) {
     if (l !== null) return l ? [l] : [];
     if (Math.random() > accP) return [];
     const n = di === 2 && Math.random() < 0.4 ? 2 : 1, got = [];
-    for (let i = 0; i < n; i++) { const a = piece("acc", accLv); if (a && !got.includes(a)) got.push(a); }
+    for (let i = 0; i < n; i++) { const a = piece("acc", accLv); if (a && !accClash(a, got)) got.push(a); }
     return got;
   };
   const legsFor = (covered, lv, p, avoid) => {
@@ -1727,11 +1840,18 @@ function clothingOnce(level, di) {
 /* "All" content: every clothing slot draws its own content level, so one prompt can mix pieces from every pool.
    Returns the text and the level the result actually reaches (what's bare decides it). */
 function buildClothingMixed(di) {
-  for (let tries = 0; tries < 6; tries++) {
-    const r = clothingMixedOnce(di);
-    if (!SCHOOL_LOOK(r.text)) return r;
+  const r = Math.random();
+  if (!state.locks.outfitColor) {
+    if (r < 0.15) { const c = rand(COLORS); colorStory = () => c; }
+    else if (r < 0.27) { const a = rand(COLORS), b = rand(COLORS.filter(x => x !== a)); colorStory = () => rand([a, b]); }
   }
-  return { text: "completely nude", level: "nsfw" };
+  try {
+    for (let tries = 0; tries < 6; tries++) {
+      const out = clothingMixedOnce(di);
+      if (!SCHOOL_LOOK(out.text)) return out;
+    }
+    return { text: "completely nude", level: "explicit" };
+  } finally { colorStory = null; }
 }
 function clothingMixedOnce(di) {
   const lock = k => state.locks[k] || RANDOM;
@@ -1743,17 +1863,21 @@ function clothingMixedOnce(di) {
   const lean = rand(LV);
   const slotLv = () => Math.random() < 0.7 ? lean : rand(LV);
   const ld = locked("dress");
-  if (ld || (ld === null && allowed("dress") && locked("top") === null && locked("bottom") === null && Math.random() < 0.25)) {
+  if (ld || (ld === null && allowed("dress") && locked("top") === null && locked("bottom") === null && Math.random() < 0.35)) {
     const dl = slotLv();
-    const dress = ld || (dl === "sfw" ? piece("dress", "sfw") : piece(Math.random() < 0.5 ? "dress" : "set", "spicy"));
+    const r = Math.random();
+    // Covered draws can be a dress, a set or a full look; bare draws use a dress she can pull down.
+    const dress = ld || (dl === "sfw" ? piece(r < 0.45 ? "dress" : r < 0.8 ? "attire" : "set", "sfw")
+      : dl === "spicy" ? piece(r < 0.35 ? "dress" : r < 0.7 ? "attire" : "set", "spicy")
+      : piece("dress", ["sfw", "spicy"], NOT_PULLABLE));
     if (dl === "sfw" || dl === "spicy") { topText = dress; spicy = dl === "spicy" || /lingerie|bikini|bra\b/.test(dress); }
     else if (dl === "nsfw") { topText = `${dress} pulled down to her waist`; topBare = true; }
     else { topText = `${dress} hiked up around her waist and pulled down off her breasts, no underwear`; topBare = bottomBare = true; }
   } else {
     const tl = slotLv(), lt = locked("top");
     if (lt !== "" && allowed("top")) {
-      if (tl === "sfw") topText = lt || piece("top", "sfw");
-      else if (tl === "spicy") { topText = lt || piece("top", "spicy"); spicy = true; }
+      if (tl === "sfw") topText = lt || styleTop(piece("top", "sfw"));
+      else if (tl === "spicy") { topText = lt || styleTop(piece("top", "spicy")); spicy = true; }
       else if (tl === "nsfw") { topBare = true; if (lt || Math.random() < 0.3) topText = `${lt || piece("top", ["sfw", "spicy"], NOT_PULLABLE)} pushed up over her bare breasts`; }
       else {
         topBare = true;
@@ -1778,7 +1902,7 @@ function clothingMixedOnce(di) {
     } else bottomBare = true;
   }
   let outer = locked("outer");
-  if (outer === null) outer = Math.random() < [0.15, 0.3, 0.4][di] ? fixArticles(piece("outer", "sfw", /stole|bolero|cape|mantle|shawl/).replace(/\bopen /, "")) : "";
+  if (outer === null) outer = !/\b(coat|jacket|cape|blazer|robe|tailcoat|parka|kimono|vest|suit)\b/.test(topText) && Math.random() < [0.15, 0.3, 0.4][di] ? fixArticles(piece("outer", "sfw", /stole|bolero|cape|mantle|shawl/).replace(/\bopen /, "")) : "";
   if (outer && (topBare || Math.random() < 0.3)) outer += topBare ? rand([" hanging open", " slipping off her shoulders"]) : " worn open";
   let legs = locked("legs");
   if (legs === null) {
@@ -1789,10 +1913,13 @@ function clothingMixedOnce(di) {
   const accs = [];
   const la = locked("wearAcc");
   if (la !== null) { if (la) accs.push(la); }
-  else if (Math.random() < [0.2, 0.45, 0.65][di]) {
-    const al = { sfw: "sfw", spicy: "spicy", nsfw: "nsfw", explicit: "nsfw" }[slotLv()];
-    accs.push(piece("acc", al));
-    if (al !== "sfw") spicy = true;
+  else if (Math.random() < [0.25, 0.5, 0.7][di]) {
+    const n = [1, randInt(1, 2), randInt(1, 3)][di];
+    for (let i = 0; i < n; i++) {
+      const al = { sfw: "sfw", spicy: "spicy", nsfw: "nsfw", explicit: "nsfw" }[slotLv()];
+      const a = piece("acc", al);
+      if (a && !accClash(a, [...accs, topText, bottomText])) { accs.push(a); if (al !== "sfw") spicy = true; }
+    }
   }
   const extras = [outer, legs, ...accs].filter(Boolean);
   const level = bottomBare ? "explicit" : topBare ? "nsfw" : spicy ? "spicy" : "sfw";
@@ -1914,7 +2041,7 @@ function makeParts(idea) {
   const mixedLevels = state.level === "all";
   let level = mixedLevels ? "sfw" : state.level; // with "All", set below from what the clothing leaves bare
   const di = DETAILS_LV.indexOf(state.detail);
-  const jitter = 0.55 + Math.random() * 0.75;
+  const jitter = 0.45 + Math.random() * 0.95;
   const prob = cat => !PROB[cat] ? 1 : JITTER_CATS.has(cat) ? Math.min(1, PROB[cat][di] * jitter) : PROB[cat][di];
   const { scene, look, matched, label } = resolveThemes(low);
   const mentioned = cat => !!idea && (DETECT[cat] || []).some(k => hasKw(low, k));
@@ -1975,7 +2102,8 @@ function makeParts(idea) {
   const lips = /\blips\b/.test(face) && !state.locks.lips ? "" : pick("lips", LIPS);
   const butt = level !== "sfw" || (state.locks.butt && state.locks.butt !== RANDOM) ? pick("butt", BUTT) : "";
 
-  const accessory = pick("accessory", look.acc); // now and then, a prop from the theme
+  let accessory = pick("accessory", look.acc); // now and then, a prop from the theme
+  if (accessory && !state.locks.accessory && accClash(accessory, [outfit])) accessory = ""; // no second hat
   const jewelry = JEWELRY_WORDS.test(outfit + " " + accessory) && !state.locks.jewelry ? "" : pick("jewelry", JEWELRY);
 
   const exprMode = mixMode("expression", state.mixExpr);
@@ -2145,7 +2273,7 @@ function generateOne(rawIdea) {
   const positive = state.format === "natural" ? buildNatural(p, idea) : buildTags(p, idea);
   return {
     positive, negative: buildNegative(p.level),
-    meta: [p.label, state.level === "all" ? `all → ${p.level}` : p.level, STYLES[state.style].name.replace(/^\S+\s/, ""), FORMATS[state.format].name,
+    meta: [p.label, p.level, STYLES[state.style].name.replace(/^\S+\s/, ""), FORMATS[state.format].name,
       { simple: "Simple", detailed: "Detailed", max: "Max detail" }[state.detail]],
     level: p.level,
   };
@@ -2159,7 +2287,7 @@ const LOCK_GROUPS = [
     ["details", "Skin & tattoos"], ["makeup", "Makeup"], ["nails", "Nails"], ["body", "Body type"],
     ["bodyDetail", "Body detail"], ["bust", "Bust"], ["lips", "Lips"], ["skinTone", "Skin tone (only if locked)"], ["butt", "Butt (Spicy and up)"],
     ["sheen", "Bare skin (NSFW and up)"], ["nipples", "Nipples (NSFW and up)"], ["pubic", "Pubic hair (Explicit)"]] },
-  { title: "👗 Clothing (each piece is picked on its own)", cats: [["top", "Top"], ["bottom", "Bottom"], ["dress", "Dress, set or one-piece"],
+  { title: "👗 Clothing (each piece is picked on its own)", cats: [["top", "Top"], ["bottom", "Bottom"], ["dress", "Dress, set or full look"],
     ["outer", "Outer layer"], ["legs", "Legwear"], ["shoes", "Shoes"], ["wearAcc", "Clothing accessory"], ["outfitColor", "Clothing color"],
     ["jewelry", "Jewelry"], ["accessory", "Prop from the theme"]] },
   { title: "💃 Pose & mood", cats: [["pose", "Exact pose"], ["expression", "Expression"], ["gaze", "Gaze"], ["mood", "Mood"]] },
@@ -2170,7 +2298,7 @@ const LOCK_GROUPS = [
 /* Lock options for clothing: the piece without its color (the color is still random, or set by the Clothing color lock). */
 const pieceLabel = t => tidy(t.replace(/\{c(?::[^}]*)?\}/g, "")).replace(/^(a|an) (\S)/, (m, a, c) => art(c) + " " + c);
 function wardrobeOpts(kinds, lvs) {
-  const names = { top: "Tops", bottom: "Bottoms", panties: "Panties & bikini bottoms", dress: "Dresses & one-pieces", set: "Sets",
+  const names = { attire: "Full looks", top: "Tops", bottom: "Bottoms", panties: "Panties & bikini bottoms", dress: "Dresses & one-pieces", set: "Sets",
     outer: "Outer layers", legs: "Legwear", acc: "Accessories", shoes: "Shoes" };
   return kinds.flatMap(k => lvs.map(lv => ({
     label: `${names[k]} · ${lv === "sfw" ? "SFW" : lv === "spicy" ? "Spicy" : "NSFW"}`,
@@ -2200,7 +2328,7 @@ function optionGroups(key) {
     case "pubic": return [{ items: PUBIC }];
     case "top": return wardrobeOpts(["top"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
     case "bottom": return wardrobeOpts(lv === "sfw" ? ["bottom"] : ["bottom", "panties"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
-    case "dress": return wardrobeOpts(["dress", "set"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
+    case "dress": return wardrobeOpts(["attire", "dress", "set"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
     case "outer": return wardrobeOpts(["outer"], ["sfw"]);
     case "legs": return wardrobeOpts(["legs"], lv === "sfw" ? ["sfw"] : ["spicy", "sfw"]);
     case "wearAcc": return wardrobeOpts(["acc"], lv === "sfw" ? ["sfw"] : lv === "spicy" ? ["spicy", "sfw"] : ["nsfw", "spicy", "sfw"]);
@@ -2282,20 +2410,24 @@ function fillSelect(sel, entries, value) {
 function renderThemeHint() { $("#themeHint").textContent = THEME_HINTS[state.theme] || ""; }
 
 function renderSegs() {
-  document.querySelectorAll("#level button").forEach(b => b.classList.toggle("on", b.dataset.v === state.level));
   document.querySelectorAll("#detail button").forEach(b => b.classList.toggle("on", b.dataset.v === state.detail));
 }
 
-function setLevel(v) {
-  if (v === state.level) return;
-  if (v !== "sfw" && !localStorage.getItem("nf_adult_ok")) {
-    const ok = confirm("Adult content\n\nSpicy, NSFW, Explicit and All prompts are for adults only. Confirm you are 18 or older. " +
-      "This tool only describes fictional adult women.");
-    if (!ok) return;
+/* Adults-only gate: shown until the visitor confirms they are 18 or older. Nothing is generated before that. */
+let adultOk = false;
+try { adultOk = !!localStorage.getItem("nf_adult_ok"); } catch (e) {}
+function showGate() { $("#gate").hidden = false; }
+function initGate() {
+  $("#gateYes").onclick = () => {
+    adultOk = true;
     try { localStorage.setItem("nf_adult_ok", "1"); } catch (e) {}
-  }
-  state.level = v;
-  renderSegs(); buildLocks(); saveState();
+    $("#gate").hidden = true;
+  };
+  $("#gateNo").onclick = () => {
+    $("#gateText").textContent = "This site is for adults only. You can close this tab.";
+    $("#gateYes").hidden = true; $("#gateNo").hidden = true;
+  };
+  if (!adultOk) showGate();
 }
 
 function showMsg(text, kind) {
@@ -2354,13 +2486,13 @@ function renderResult(r) {
 }
 
 function run(useIdea) {
+  if (!adultOk) { showGate(); return; }
   const raw = useIdea ? $("#idea").value.trim() : "";
   if (raw) {
     const err = checkIdea(raw, state.level);
     if (err) { showMsg(err, "err"); return; }
-    if (state.level === "sfw" && NSFW_HINT.test(raw)) showMsg("Your idea sounds spicy. Switch Content to Spicy, NSFW or Explicit, or the SFW negative prompt will work against it.", "warn");
-    else showMsg("");
-  } else showMsg("");
+  }
+  showMsg("");
 
   const box = $("#results");
   box.innerHTML = "";
@@ -2417,7 +2549,7 @@ function init() {
     chips.appendChild(c);
   }
 
-  document.querySelectorAll("#level button").forEach(b => b.onclick = () => setLevel(b.dataset.v));
+  initGate();
   document.querySelectorAll("#detail button").forEach(b => b.onclick = () => { state.detail = b.dataset.v; renderSegs(); saveState(); });
   $("#style").onchange = e => { state.style = e.target.value; saveState(); };
   $("#format").onchange = e => { state.format = e.target.value; saveState(); };
