@@ -59,6 +59,20 @@
   .gatebox h2{margin:0 0 10px}
   .gatebox p{color:var(--muted);line-height:1.5;margin:0 0 16px}
   .hint.pool{margin:0 0 12px}
+  input.txt{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;outline:none}
+  input.txt:focus{border-color:var(--accent)}
+  .omPhoto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .omPhoto img{width:48px;height:48px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  #omColors{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #omColors .hint{margin:0}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.25)}
+  .seg#omLevel button.on[data-v="0"]{background:var(--sfw);color:#06281a}
+  .seg#omLevel button.on[data-v="1"]{background:var(--spicy);color:#3a2300}
+  .seg#omLevel button.on[data-v="2"]{background:var(--nsfw);color:#3a0009}
+  .seg#omLevel button.on[data-v="3"]{background:var(--explicit);color:#2a0033}
+  .msg.info{background:#22183a;border:1px solid var(--line);color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .btn:disabled{opacity:.55;cursor:default}
+  [hidden]{display:none !important}
   .seg button.on[data-v=simple],.seg button.on[data-v=detailed],.seg button.on[data-v=max]{background:var(--accent);color:#22062f}
   .toggles{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;color:var(--muted);font-size:14px}
   .toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
@@ -111,6 +125,36 @@
     <div class="actions">
       <button id="btnIdea" class="btn primary">✨ Build from my idea</button>
       <button id="btnRandom" class="btn hot">🎲 Random woman</button>
+    </div>
+    <div id="omActive" class="msg info" hidden><span id="omActiveText"></span> <button id="omClear" class="btn sm" type="button">✕ Stop using</button></div>
+  </section>
+
+  <section class="card" id="outfitCard">
+    <label for="omText" class="lbl">👗 Outfit maker <span class="muted">(type a clothing item or style, or use a photo)</span></label>
+    <input id="omText" class="txt" type="text" maxlength="90" placeholder="e.g. akatsuki robe, red qipao, cowgirl, goth" autocomplete="off">
+    <div class="chips" id="omChips"></div>
+    <div class="omPhoto">
+      <label class="btn sm" for="omFile">📷 Use a photo</label>
+      <input type="file" id="omFile" accept="image/*" hidden>
+      <img id="omThumb" alt="Your photo" hidden>
+      <div id="omColors"></div>
+    </div>
+    <div class="hint">A photo gives the outfit's colors. It can't tell what the clothes are, so add a word or two ("robe", "dress", "jacket") for the shape. The photo stays on your device.</div>
+    <span class="lbl" style="margin-top:12px">How sexy</span>
+    <div class="seg" id="omLevel"><button data-v="0">As is</button><button data-v="1">Sexy</button><button data-v="2">Sexier</button><button data-v="3">Max</button></div>
+    <div class="actions">
+      <button id="omMake" class="btn primary" type="button">👗 Make outfit</button>
+      <button id="omSexy" class="btn hot" type="button">🔥 Sexyize</button>
+    </div>
+    <div id="omMsg" class="msg" hidden></div>
+    <div id="omOut" hidden>
+      <div class="meta" style="margin-top:12px"><span class="tag" id="omTag"></span><span class="hint" id="omHow" style="margin:0"></span></div>
+      <textarea id="omResult" class="out" readonly></textarea>
+      <div class="actions">
+        <button id="omCopy" class="btn sm" type="button">📋 Copy</button>
+        <button id="omReroll" class="btn sm" type="button">🎲 Reroll</button>
+        <button id="omUse" class="btn sm" type="button">✨ Full prompt with this outfit</button>
+      </div>
     </div>
   </section>
 
@@ -1667,7 +1711,8 @@ function loadState() {
   } catch (e) { return JSON.parse(JSON.stringify(DEFAULTS)); }
 }
 function saveState() {
-  try { localStorage.setItem("nf_settings", JSON.stringify(state)); } catch (e) {}
+  const { customOutfit, ...keep } = state; // an outfit from the outfit maker lasts only for this visit
+  try { localStorage.setItem("nf_settings", JSON.stringify(keep)); } catch (e) {}
 }
 
 /* ===================== SAFETY ===================== */
@@ -2086,7 +2131,8 @@ function makeParts(idea) {
 
   // Clothing first: with "All", what it leaves bare sets the level for everything else.
   let outfit;
-  if (mixedLevels) {
+  if (state.customOutfit) ({ text: outfit, level } = state.customOutfit); // from the outfit maker
+  else if (mixedLevels) {
     if (skipRandom("outfit")) { outfit = ""; level = rand(LV); }
     else ({ text: outfit, level } = buildClothingMixed(di));
   } else outfit = skipRandom("outfit") ? "" : buildClothing(level, di);
@@ -2165,7 +2211,7 @@ function makeParts(idea) {
     eyes: pick("eyes", EYES),
     details: pickN("details", SKIN, nDetails),
     makeup: pick("makeup", MAKEUP),
-    nails: pick("nails", NAILS),
+    nails: /\bnail/.test(outfit) && !state.locks.nails ? "" : pick("nails", NAILS), // no second nail color if the outfit names one
     body: pick("body", bodyPool),
     bodyDetail: pick("bodyDetail", BODY_DETAIL),
     bust, intimate: intimate.filter(Boolean), bareTags: bareTags.filter(Boolean),
@@ -2550,6 +2596,7 @@ function init() {
   }
 
   initGate();
+  initOutfitMaker();
   document.querySelectorAll("#detail button").forEach(b => b.onclick = () => { state.detail = b.dataset.v; renderSegs(); saveState(); });
   $("#style").onchange = e => { state.style = e.target.value; saveState(); };
   $("#format").onchange = e => { state.format = e.target.value; saveState(); };
@@ -2567,9 +2614,572 @@ function init() {
   $("#clearFav").onclick = () => { if (confirm("Delete all saved prompts?")) setFavs([]); };
 }
 
+
+/* ===================== OUTFIT MAKER ===================== */
+/* Turns a clothing item or style ("akatsuki robe", "red qipao", "cowgirl") or a photo's colors into an outfit,
+   then makes it sexier one step at a time: As is (SFW), Sexy (Spicy), Sexier (NSFW), Max (Explicit).
+   kind: how the main piece gets sexier. outer = worn open; dress = shortened, then pulled down; top = cropped, then pushed up;
+   bottom = shortened, then topless; suit = cut skimpy, then unzipped or unbuttoned.
+   with: what goes with it as is. sexy: what goes with it from Sexy up. bare/nude: the main piece at Sexier/Max, when the
+   general wording doesn't fit. */
+const STYLE_BOOK = [
+  // Pop culture (adult organizations and characters only)
+  { k: "akatsuki", label: "Akatsuki cloak", kind: "outer", c: "black",
+    main: "a long black high-collared cloak covered in red clouds outlined in white",
+    with: ["a dark mesh undershirt", "dark gray ninja pants", "a forehead protector with a slashed metal plate", "black open-toed ninja sandals", "dark purple nail polish", "a straw hat with hanging tassels"],
+    sexy: ["a black fishnet bodysuit", "a black lace bra and thong set", "fishnet thigh-highs", "a forehead protector with a slashed metal plate", "black open-toed ninja sandals", "dark purple nail polish"] },
+  { k: "jedi", label: "Jedi robes", kind: "outer", c: "brown", main: "a long brown hooded Jedi robe",
+    with: ["a cream wrap tunic", "loose cream trousers", "a wide leather obi belt", "tall brown leather boots", "a lightsaber hilt clipped to her belt"],
+    sexy: ["a cream wrap crop top", "a cream loincloth skirt", "a wide leather obi belt", "brown thigh-high boots", "a lightsaber hilt clipped to her belt"] },
+  { k: "sith", label: "Sith robes", kind: "outer", c: "black", main: "a long black hooded Sith cloak",
+    with: ["a black wrap tunic", "black leather pants", "a black leather obi belt", "black knee-high boots", "a red-bladed lightsaber"],
+    sexy: ["a black leather corset", "a black leather micro skirt", "black thigh-high boots", "a red-bladed lightsaber"] },
+  { k: "starfleet|star trek", label: "Starfleet uniform", kind: "suit", c: "red",
+    main: "a red Starfleet-style uniform with a black shoulder yoke and a delta badge",
+    sexyMain: "a red Starfleet-style minidress with a plunging neckline and a delta badge",
+    with: ["black ankle boots", "a phaser at her hip"], sexy: ["black thigh-high boots", "a phaser at her hip"] },
+  { k: "matrix|neo", label: "Matrix look", kind: "outer", c: "black", main: "a long black leather trench coat",
+    with: ["a black vinyl top", "black leather pants", "tiny oval black sunglasses", "black combat boots"],
+    sexy: ["a black latex bra", "a black vinyl micro skirt", "tiny oval black sunglasses", "black patent thigh-high boots"] },
+  { k: "kill bill|yellow jumpsuit", label: "yellow motorcycle jumpsuit", kind: "suit", c: "yellow",
+    main: "a yellow motorcycle jumpsuit with black side stripes",
+    with: ["yellow sneakers with black stripes", "a katana in a sheath"], sexy: ["a black lace bra", "a katana in a sheath"] },
+  { k: "ghostbusters", label: "Ghostbusters flight suit", kind: "suit", c: "beige", main: "a beige Ghostbusters-style flight suit with a name patch",
+    sexyMain: "a cropped beige flight suit top with a name patch and tiny matching utility shorts",
+    with: ["a proton pack on her back", "black combat boots"], sexy: ["a proton pack on her back", "black combat boots"] },
+  { k: "wonder woman|amazon warrior", label: "Amazon warrior armor", kind: "suit", c: "red",
+    main: "a red and gold armored bustier with a blue star-spangled skirt",
+    sexyMain: "a skimpy red and gold armored bustier with tiny blue star-spangled briefs",
+    bare: "a red and gold armored bustier pulled down under her bare breasts and a blue star-spangled skirt",
+    nude: "nothing but a gold tiara, silver bracers and a golden lasso",
+    with: ["a gold tiara with a red star", "silver bracers", "red knee-high boots", "a golden lasso at her hip"],
+    sexy: ["a gold tiara with a red star", "silver bracers", "red thigh-high boots"] },
+  { k: "harley quinn", label: "Harley Quinn look", kind: "top", c: "red", main: "a cropped red and blue jacket over a white baseball tee",
+    sexyMain: "a cropped red and blue jacket over a tiny ripped white crop top",
+    bare: "a cropped red and blue jacket hanging open over her bare breasts",
+    with: ["red and blue sequined shorts", "fishnet tights", "a spiked choker", "a baseball bat"],
+    sexy: ["red and blue sequined hot pants", "torn fishnet stockings", "a spiked choker", "a baseball bat"] },
+  { k: "catwoman", label: "catsuit look", kind: "suit", c: "black", main: "a skintight black leather catsuit with a front zipper",
+    sexyMain: "a skintight black leather catsuit unzipped to her navel",
+    with: ["a black leather mask with pointed ears", "black leather gloves with claws", "black thigh-high stiletto boots", "a coiled whip"],
+    sexy: ["a black leather mask with pointed ears", "black leather gloves with claws", "black thigh-high stiletto boots", "a coiled whip"] },
+  { k: "lara croft|tomb raider", label: "tomb raider look", kind: "top", c: "teal", main: "a fitted teal tank top",
+    with: ["brown cargo shorts", "leather thigh holsters", "fingerless gloves", "brown combat boots", "a small backpack"],
+    sexy: ["tiny brown cargo hot pants", "leather thigh holsters", "fingerless gloves", "brown combat boots"] },
+  { k: "2b|nier|yorha", label: "YoRHa gothic dress", kind: "dress", c: "black", main: "a short black gothic dress with puffed sleeves and a cut-out back",
+    sexyMain: "a black gothic micro dress with a plunging neckline and a cut-out back",
+    with: ["a black blindfold", "black thigh-high boots", "long black gloves", "a white katana on her back"],
+    sexy: ["a black blindfold", "black thigh-high boots", "long black gloves", "a white katana on her back"] },
+  { k: "mandalorian|beskar", label: "Mandalorian armor", kind: "suit", c: "silver", main: "polished silver beskar-style armor over a dark flight suit",
+    sexyMain: "a polished silver beskar-style armored bikini",
+    with: ["a T-visor helmet under her arm", "a leather utility belt", "a dark cape over one shoulder"],
+    sexy: ["a T-visor helmet under her arm", "a leather utility belt", "a dark cape over one shoulder"] },
+  { k: "stormtrooper", label: "stormtrooper armor", kind: "suit", c: "white", main: "glossy white stormtrooper-style armor over a black bodysuit",
+    sexyMain: "a glossy white armored bikini with stormtrooper-style plates",
+    with: ["a white helmet under her arm", "a blaster at her hip"], sexy: ["white armored thigh-high boots", "a blaster at her hip"] },
+  { k: "superhero|superheroine", label: "superhero suit", kind: "suit", c: "blue", main: "a skintight blue superhero suit with an emblem on the chest",
+    sexyMain: "a skintight blue superhero suit with a plunging neckline and cut-out sides",
+    with: ["a flowing red cape", "red knee-high boots", "a utility belt"], sexy: ["a flowing red cape", "red thigh-high boots", "a utility belt"] },
+
+  // Fantasy and costumes
+  { k: "witch", label: "witch", kind: "dress", c: "black", main: "a flowing black witch dress with bell sleeves",
+    with: ["a wide-brimmed pointed witch hat", "a velvet cape", "black lace-up heeled boots", "a crystal pendant"],
+    sexy: ["a wide-brimmed pointed witch hat", "black lace thigh-highs", "black lace-up heeled boots"] },
+  { k: "vampire", label: "vampire", kind: "dress", c: "black", main: "a black velvet gown with a corset bodice",
+    with: ["a high-collared black cape lined with red", "a ruby choker", "black lace gloves"],
+    sexy: ["a high-collared black cape lined with red", "a ruby choker", "black lace thigh-highs"] },
+  { k: "pirate", label: "pirate", kind: "top", c: "white", main: "a loose white pirate blouse with billowing sleeves",
+    sexyMain: "a loose white pirate blouse slipping off both shoulders",
+    with: ["a black leather corset belt", "tight brown pants", "tall cuffed leather boots", "a tricorn hat", "a cutlass at her hip"],
+    sexy: ["tiny brown leather shorts", "a black leather corset belt", "tall cuffed leather boots", "a tricorn hat"] },
+  { k: "viking|shieldmaiden", label: "shieldmaiden", kind: "top", c: "brown", main: "a fur-trimmed brown leather tunic",
+    sexyMain: "a fur-trimmed brown leather bra top",
+    with: ["leather leggings wrapped with cord", "a fur mantle", "fur boots", "a round wooden shield"],
+    sexy: ["a leather loincloth skirt", "a fur mantle", "fur boots", "a round wooden shield"] },
+  { k: "valkyrie", label: "Valkyrie", kind: "suit", c: "silver", main: "silver winged armor over a blue tunic",
+    sexyMain: "a skimpy silver armored bikini with winged shoulder plates",
+    with: ["a winged helmet", "a long spear", "armored boots"], sexy: ["a winged helmet", "a long spear", "armored thigh-high boots"] },
+  { k: "knight|plate armor|paladin", label: "knight", kind: "suit", c: "silver", main: "a full suit of polished silver plate armor",
+    sexyMain: "a skimpy suit of polished silver plate armor with a plunging breastplate",
+    with: ["a red tabard", "a longsword at her hip", "armored boots"], sexy: ["a red loincloth tabard", "a longsword at her hip", "armored thigh-high boots"] },
+  { k: "elf|ranger", label: "elf ranger", kind: "top", c: "forest green", main: "a forest green leather ranger tunic",
+    sexyMain: "a forest green leather corset top",
+    with: ["brown leather leggings", "a hooded green cloak", "tall soft leather boots", "a longbow and quiver"],
+    sexy: ["a brown leather micro skirt", "tall soft leather boots", "a longbow and quiver"] },
+  { k: "sorceress|mage|wizard|enchantress", label: "sorceress", kind: "dress", c: "purple", main: "a flowing purple sorceress gown with gold embroidery",
+    with: ["a jeweled circlet", "a hooded velvet cloak", "a crystal staff"], sexy: ["a jeweled circlet", "a crystal staff", "gold arm cuffs"] },
+  { k: "samurai", label: "samurai", kind: "suit", c: "red", main: "red lacquered samurai armor over a dark kimono",
+    sexyMain: "a skimpy set of red lacquered samurai armor over a short silk kimono",
+    with: ["a katana at her hip", "a white headband", "wooden sandals"], sexy: ["a katana at her hip", "a white headband", "wooden sandals"] },
+  { k: "ninja|kunoichi|shinobi", label: "kunoichi", kind: "suit", c: "black", main: "a black ninja outfit with a wrapped top and fitted pants",
+    sexyMain: "a skimpy black kunoichi outfit with a wrapped crop top and a micro skirt",
+    with: ["a black face mask", "fishnet sleeves", "a katana on her back", "black ninja boots"],
+    sexy: ["fishnet sleeves", "fishnet thigh-highs", "a katana on her back", "black ninja boots"] },
+  { k: "angel", label: "angel", kind: "dress", c: "white", main: "a flowing white gown with feathered wings and a golden halo",
+    with: ["gold sandals", "a gold arm cuff"], sexy: ["white lace thigh-highs", "gold sandals"] },
+  { k: "devil|succubus|demon", label: "devil", kind: "dress", c: "red", main: "a fitted red satin dress with small horns and a pointed tail",
+    with: ["red heels", "a black choker"], sexy: ["black fishnet stockings", "red stiletto heels", "a black choker"] },
+  { k: "santa|christmas", label: "Santa outfit", kind: "dress", c: "red", main: "a red velvet Santa dress with white fur trim",
+    with: ["a red Santa hat", "a black belt with a gold buckle", "black boots"], sexy: ["a red Santa hat", "white fur-trimmed thigh-highs", "black boots"] },
+  { k: "bunny", label: "bunny costume", kind: "suit", c: "black", main: "a black satin bunny costume with a corset bodysuit",
+    sexyMain: "a low-cut black satin bunny costume cut high on the hips",
+    bare: "a black satin bunny costume pulled down under her bare breasts",
+    with: ["bunny ears", "a white collar with a bow tie", "white cuffs", "black heels"],
+    sexy: ["bunny ears", "a white collar with a bow tie", "sheer black pantyhose", "black heels"] },
+  { k: "latex|dominatrix", label: "latex", kind: "suit", c: "black", main: "a glossy black latex catsuit",
+    sexyMain: "a glossy black latex catsuit unzipped to her navel",
+    with: ["long latex gloves", "black thigh-high stiletto boots"], sexy: ["long latex gloves", "black thigh-high stiletto boots", "a leather riding crop"] },
+
+  // Cultural and traditional
+  { k: "kimono|geisha|yukata", label: "kimono", kind: "outer", alone: true, c: "red", main: "an ornate red silk kimono with a gold obi",
+    with: ["a kanzashi hairpin", "a paper fan", "wooden geta sandals"],
+    sexy: ["a red lace bra and panties set", "a kanzashi hairpin", "a paper fan", "wooden geta sandals"] },
+  { k: "qipao|cheongsam", label: "qipao", kind: "dress", c: "red", main: "a fitted red silk qipao with gold embroidery and a mandarin collar",
+    sexyMain: "a short tight red silk qipao with a thigh-high slit and a keyhole neckline",
+    with: ["a jade bangle", "red embroidered flats", "a silk fan"], sexy: ["sheer black stockings", "red stiletto heels", "a jade bangle"] },
+  { k: "sari|saree", label: "sari", kind: "dress", c: "red", main: "a red silk sari with gold borders draped over a fitted blouse",
+    sexyMain: "a sheer red silk sari with gold borders draped low over a tiny cropped blouse",
+    bare: "a red silk sari unwrapped down to her waist, her bare breasts exposed",
+    nude: "nothing but a red silk sari slipping off her body",
+    with: ["gold bangles", "a delicate maang tikka", "embroidered sandals"], sexy: ["gold bangles", "a gold belly chain", "embroidered sandals"] },
+  { k: "hanbok", label: "hanbok", kind: "dress", c: "pink", main: "a pink silk hanbok with a long full skirt",
+    with: ["a silk hair ribbon", "embroidered slippers"], sexy: ["a silk hair ribbon", "sheer white stockings"] },
+  { k: "dirndl|oktoberfest", label: "dirndl", kind: "dress", c: "green", main: "a green dirndl with a lace-up bodice and a white puff-sleeve blouse",
+    sexyMain: "a short green dirndl with a tightly laced bodice and a deep neckline",
+    with: ["a white apron", "a flower crown", "black heels"], sexy: ["a white apron", "white thigh-high stockings", "black heels"] },
+  { k: "belly dancer|belly dance", label: "belly dancer", kind: "top", c: "gold", main: "a jeweled gold bra top with dangling coins",
+    bare: "a jeweled gold bra top pulled down under her bare breasts",
+    with: ["a sheer gold skirt with a coin belt", "gold arm cuffs", "a sheer veil"],
+    sexy: ["a low-slung sheer gold skirt with a coin belt", "gold arm cuffs", "a sheer veil"] },
+  { k: "flamenco", label: "flamenco dress", kind: "dress", c: "red", main: "a red flamenco dress with tiers of ruffles",
+    with: ["a red rose in her hair", "a black lace shawl", "black heels"], sexy: ["a red rose in her hair", "black fishnet stockings", "black heels"] },
+  { k: "cleopatra|egyptian", label: "Egyptian queen", kind: "dress", c: "white", main: "a sheer white linen gown with a jeweled collar necklace",
+    with: ["a gold headdress", "gold arm cuffs", "gold sandals"], sexy: ["a gold headdress", "gold arm cuffs", "a gold belly chain"] },
+  { k: "goddess|toga|grecian|greek", label: "Greek goddess", kind: "dress", c: "white", main: "a draped white Grecian gown with a gold belt",
+    with: ["a gold laurel crown", "gold arm cuffs", "gold strappy sandals"], sexy: ["a gold laurel crown", "gold arm cuffs", "gold strappy sandals"] },
+
+  // Jobs and uniforms (adult)
+  { k: "maid", label: "maid", kind: "dress", c: "black", main: "a classic black maid dress with a white apron and lace trim",
+    sexyMain: "a short black maid dress with a white apron and a plunging neckline",
+    with: ["a frilly white headband", "white lace gloves", "black heels"], sexy: ["a frilly white headband", "black lace thigh-highs", "black heels"] },
+  { k: "nurse", label: "nurse", kind: "dress", c: "white", main: "a fitted white nurse dress with a red cross on the pocket",
+    sexyMain: "a short tight white nurse dress unbuttoned low",
+    with: ["a white nurse cap", "a stethoscope around her neck", "white heels"], sexy: ["a white nurse cap", "a stethoscope around her neck", "white lace thigh-highs"] },
+  { k: "police|cop|officer|sheriff", label: "police officer", kind: "top", c: "navy", main: "a navy police uniform shirt with a silver badge",
+    with: ["navy uniform trousers", "a duty belt with handcuffs", "a police cap", "black boots"],
+    sexy: ["a navy micro skirt", "a duty belt with handcuffs", "a police cap", "black thigh-high boots"] },
+  { k: "flight attendant|stewardess", label: "flight attendant", kind: "suit", c: "navy", main: "a fitted navy flight attendant skirt suit with a silk neck scarf",
+    with: ["a navy pillbox hat", "navy pumps", "a wing pin"], sexy: ["sheer stockings with a garter belt", "navy stiletto pumps", "a wing pin"] },
+  { k: "firefighter|fireman", label: "firefighter", kind: "outer", c: "tan", main: "a tan firefighter turnout coat with reflective stripes",
+    with: ["matching turnout pants with red suspenders", "a red helmet", "black rubber boots"],
+    sexy: ["a red bra", "tiny black shorts with red suspenders", "a red helmet", "black rubber boots"] },
+  { k: "soldier|military|army|marine", label: "military", kind: "outer", c: "camo", main: "a camo military jacket",
+    with: ["a tan tank top", "camo cargo pants", "dog tags", "black combat boots"],
+    sexy: ["an olive sports bra", "tiny camo shorts", "dog tags", "black combat boots"] },
+  { k: "pilot|aviator", label: "pilot", kind: "outer", c: "brown", main: "a brown leather bomber jacket with a fur collar",
+    with: ["an olive flight suit", "aviator sunglasses", "a white silk scarf", "brown boots"],
+    sexy: ["an olive bra and panties set", "aviator sunglasses", "a white silk scarf", "brown boots"] },
+  { k: "astronaut|space suit|spacesuit", label: "astronaut", kind: "suit", c: "white", main: "a white space suit with mission patches",
+    sexyMain: "a skintight white space suit with mission patches unzipped to her navel",
+    with: ["a helmet under her arm", "white moon boots"], sexy: ["a helmet under her arm", "white moon boots"] },
+  { k: "doctor|scientist|lab coat", label: "lab coat", kind: "outer", c: "white", main: "a crisp white lab coat",
+    with: ["a fitted gray sheath dress", "a stethoscope around her neck", "black pumps", "thin-rimmed glasses"],
+    sexy: ["a black lace bra and panties set", "a stethoscope around her neck", "black stiletto pumps", "thin-rimmed glasses"] },
+  { k: "secretary|office|business|ceo|boss|lawyer", label: "office look", kind: "top", c: "white", main: "a crisp white silk blouse",
+    with: ["a black pencil skirt", "a tailored black blazer", "black pumps", "thin-rimmed glasses"],
+    sexy: ["a black leather pencil micro skirt", "sheer black stockings with a garter belt", "black stiletto pumps", "thin-rimmed glasses"] },
+
+  // Fashion styles
+  { k: "cowgirl|western|rodeo", label: "cowgirl", kind: "top", c: "red", main: "a fitted red plaid western shirt",
+    with: ["light-wash bootcut jeans", "a tooled leather belt with a big buckle", "a tan cowboy hat", "brown cowboy boots"],
+    sexy: ["denim micro shorts", "a tan cowboy hat", "brown cowboy boots", "a leather gun belt"] },
+  { k: "biker|motorcycle", label: "biker", kind: "outer", c: "black", main: "a black leather motorcycle jacket with silver zippers",
+    with: ["a white tank top", "black leather pants", "black biker boots", "fingerless leather gloves"],
+    sexy: ["a black leather bra", "black leather micro shorts", "black biker boots", "fingerless leather gloves"] },
+  { k: "goth|gothic", label: "goth", kind: "top", c: "black", main: "a black lace corset top",
+    with: ["a long black velvet skirt", "fishnet tights", "a velvet choker", "black platform boots"],
+    sexy: ["a black PVC micro skirt", "torn fishnet stockings", "a spiked choker", "black platform boots"] },
+  { k: "punk", label: "punk", kind: "outer", c: "black", main: "a studded black leather jacket covered in patches",
+    with: ["a ripped band tee", "red tartan trousers", "a spiked collar", "black combat boots"],
+    sexy: ["a ripped band tee cut into a tiny crop top", "black vinyl micro shorts", "torn fishnets", "a spiked collar", "black combat boots"] },
+  { k: "grunge|90s|nineties", label: "90s grunge", kind: "top", c: "red", main: "an oversized red plaid flannel shirt",
+    with: ["a faded band tee", "ripped baggy jeans", "black combat boots", "a knit beanie"],
+    sexy: ["a ripped band crop top", "ripped denim cut-offs", "torn black tights", "black combat boots"] },
+  { k: "y2k|2000s", label: "Y2K", kind: "top", c: "pink", main: "a sparkly pink halter top",
+    with: ["low-rise flared jeans", "a rhinestone belt", "tinted sunglasses", "platform sandals"],
+    sexy: ["a pink velour micro skirt", "a rhinestone belly chain", "tinted sunglasses", "platform sandals"] },
+  { k: "cottagecore|prairie", label: "cottagecore", kind: "dress", c: "cream", main: "a cream floral midi dress with puff sleeves",
+    with: ["a woven straw hat", "a wicker basket", "lace-up ankle boots"], sexy: ["a woven straw hat", "sheer white stockings", "lace-up ankle boots"] },
+  { k: "boho|hippie|bohemian", label: "boho", kind: "dress", c: "rust", main: "a flowing rust paisley maxi dress",
+    with: ["a fringed suede vest", "layered beaded necklaces", "brown suede ankle boots", "a wide-brim felt hat"],
+    sexy: ["a fringed suede vest", "a gold belly chain", "brown suede ankle boots"] },
+  { k: "streetwear|hypebeast", label: "streetwear", kind: "top", c: "black", main: "an oversized black graphic hoodie",
+    with: ["baggy cargo pants", "chunky sneakers", "a bucket hat", "a crossbody bag"],
+    sexy: ["low-slung cargo micro shorts", "chunky sneakers", "a crossbody bag"] },
+  { k: "old money|quiet luxury", label: "old money", kind: "top", c: "cream", main: "a cream cashmere sweater",
+    with: ["tailored white trousers", "a gold watch", "brown leather loafers", "a silk headscarf"],
+    sexy: ["a cream silk slip skirt", "sheer skin-tone stockings", "brown leather loafers"] },
+  { k: "baddie|club|clubbing", label: "club look", kind: "dress", c: "black", main: "a skintight black bodycon mini dress",
+    with: ["clear stiletto heels", "a mini shoulder bag", "gold hoop earrings"], sexy: ["clear stiletto heels", "a rhinestone body chain"] },
+  { k: "gym|yoga|athleisure|fitness|workout", label: "gym look", kind: "top", c: "black", main: "a fitted black sports bra",
+    sexyMain: "a tiny black sports bra",
+    with: ["high-waisted leggings", "white sneakers", "a zip-up track jacket"], sexy: ["tiny booty shorts", "white sneakers"] },
+  { k: "tennis", label: "tennis", kind: "dress", c: "white", main: "a white tennis dress with a racerback",
+    with: ["a white visor", "white sneakers", "a tennis racket"], sexy: ["a white visor", "white sneakers", "a tennis racket"] },
+  { k: "bride|wedding|bridal", label: "bride", kind: "dress", c: "white", main: "a white lace wedding gown",
+    with: ["a long veil", "white satin heels", "a pearl necklace"], sexy: ["a long veil", "white lace stockings with a garter", "white satin heels"] },
+  { k: "cyberpunk|techwear", label: "cyberpunk", kind: "outer", c: "black", main: "a glossy black cropped jacket with neon trim",
+    with: ["a mesh top", "black techwear cargo pants", "LED visor glasses", "chunky platform boots"],
+    sexy: ["a neon latex bra", "black vinyl micro shorts", "LED visor glasses", "chunky platform boots"] },
+  { k: "steampunk", label: "steampunk", kind: "top", c: "brown", main: "a brown leather corset over a cream ruffled blouse",
+    sexyMain: "a brown leather corset over a sheer cream blouse slipping off her shoulders",
+    bare: "a brown leather corset pulled down under her bare breasts",
+    with: ["a brass-buttoned bustle skirt", "a top hat with goggles", "lace-up leather boots", "fingerless lace gloves"],
+    sexy: ["a brown leather micro bustle skirt", "a top hat with goggles", "lace-up leather boots", "fishnet stockings"] },
+  { k: "pin-up|pinup|rockabilly|50s", label: "pin-up", kind: "dress", c: "red", main: "a red polka dot halter swing dress",
+    with: ["a red scarf tied in her hair", "red peep-toe heels", "a white cardigan"], sexy: ["seamed stockings with a garter belt", "red peep-toe heels"] },
+  { k: "disco|70s|seventies", label: "disco", kind: "suit", c: "gold", main: "a glittering gold disco jumpsuit with flared legs and a deep V",
+    with: ["platform heels", "big hoop earrings"], sexy: ["platform heels", "big hoop earrings"] },
+  { k: "80s|eighties|aerobics", label: "80s", kind: "top", c: "neon pink", main: "a neon pink off-the-shoulder sweatshirt",
+    with: ["a shiny black leotard", "leg warmers", "a neon headband", "white high-top sneakers"],
+    sexy: ["a high-cut shiny leotard", "leg warmers", "a neon headband", "white high-top sneakers"] },
+  { k: "festival|coachella|rave", label: "festival", kind: "top", c: "white", main: "a white crochet halter top",
+    with: ["denim cut-off shorts", "fringed suede boots", "round tinted sunglasses"],
+    sexy: ["a tiny denim thong bottom", "fishnet stockings", "fringed suede boots", "round tinted sunglasses"] },
+  { k: "noir|detective|trench coat", label: "noir detective", kind: "outer", c: "beige", main: "a beige belted trench coat",
+    with: ["a black turtleneck", "black cigarette trousers", "a fedora", "black leather gloves"],
+    sexy: ["a black lace bra and panties set", "seamed stockings with a garter belt", "a fedora", "black leather gloves"] },
+];
+
+/* Clothing that reads young isn't turned into outfits, even if the safety filter lets the words through. */
+const YOUNG_OUTFIT = /\b(school|schoolgirl|sailor|seifuku|plugsuit|magical girl|kindergarten|bloomers|randoseru|loli|lolita|pigtails|knee socks|thigh-high socks|pinafore|catholic|prom|cheerleader|cheer|girl scout|uniform skirt|plaid (?:mini )?skirt|pleated (?:mini )?skirt|tutu)\b/i;
+const OM_LEVELS = ["As is", "Sexy", "Sexier", "Max"];
+const OM_COVERED = /nothing underneath|see-through/; // "Sexy" stays covered: no tops that show her breasts
+const OM_NOUN = /\b(robes?|cloaks?|coats?|jackets?|capes?|haori|kimonos?|blazers?|hoodies?|cardigans?|ponchos?|shawls?|parkas?|dress(?:es)?|gowns?|qipao|cheongsam|saris?|sarees?|hanbok|dirndl|kaftans?|togas?|suits?|bodysuits?|catsuits?|jumpsuits?|armou?r|uniforms?|costumes?|outfits?|leotards?|overalls|tracksuits?|shirts?|tops?|blouses?|tees?|t-shirts?|sweaters?|sweatshirts?|corsets?|tanks?|vests?|jerseys?|bras?|bralettes?|bustiers?|camisoles?|tunics?|pants|skirts?|shorts|jeans|trousers|leggings|hakama|sarongs?|joggers)\b/gi;
+function omKind(text) {
+  const nouns = (text.match(OM_NOUN) || []).map(n => n.toLowerCase());
+  const n = nouns[nouns.length - 1];
+  if (!n) return "";
+  if (/robe|cloak|coat|jacket|cape|haori|kimono|blazer|hoodie|cardigan|poncho|shawl|parka/.test(n)) return "outer";
+  if (/dress|gown|qipao|cheongsam|sari|hanbok|dirndl|kaftan|toga/.test(n)) return "dress";
+  if (/suit|armou?r|uniform|costume|outfit|leotard|overalls/.test(n)) return "suit";
+  if (/pants|skirt|shorts|jeans|trousers|leggings|hakama|sarong|joggers/.test(n)) return "bottom";
+  return "top";
+}
+/* What a companion piece is, so each step keeps or drops the right ones. Judged by its head noun:
+   "a top hat with goggles" is a hat, "a sheer skirt with a coin belt" is a skirt. */
+const omHead = t => t.split(/ (?:with|over|under|on|at|in) /)[0];
+const OM_ACC = /\b(belt|hat|cap|helmet|headband|headdress|crown|tiara|circlet|mask|blindfold|collar|choker|gloves|bracers|cuffs?|sleeves|scarf|veil|holsters?|pack|backpack|bag|fan|staff|spear|sword|longsword|katana|cutlass|lasso|whip|crop|lightsaber|phaser|blaster|racket|basket|bat|shield|longbow|quiver|necklaces?|earrings|bangles?|watch|pin|tikka|hairpin|ribbon|rose|cape|mantle|shawl|cloak|vest|apron|polish|chain|stethoscope|glasses|sunglasses|tags|ears|tabard)$/;
+function omSlot(t) {
+  const head = omHead(t);
+  if (/\b(bra and (?:thong|panties)|panties set|thong set)\b/.test(t)) return "set";
+  if (OM_ACC.test(head)) return "acc";
+  if (/\b(dress|gown|jumpsuit|flight suit|bodysuit|catsuit|leotard|overalls|kimono)\b/.test(head)) return "full";
+  if (/stocking|thigh-highs|tights|pantyhose|fishnets?\b|socks|leg warmers/.test(head)) return "legs";
+  if (SHOE_WORDS.test(head)) return "shoes";
+  if (/\b(bra|bralette|top|shirt|tee|undershirt|blouse|tunic|corset|bustier|camisole|sweater|hoodie|turtleneck)\b/.test(head)) return "top";
+  if (/\b(pants|trousers|shorts|hot pants|skirt|panties|thong|briefs|leggings|loincloth|bottoms?|g-string|jeans|cut-offs)\b/.test(head)) return "bottom";
+  return "acc";
+}
+const omArt = t => /^(a|an|the|nothing)\b/i.test(t) || /(?<!s)s$/i.test(omHead(t).split(" ").pop()) ? t : fixArticles("a " + t);
+/* Takes "make an outfit for a female wearing an akatsuki robe" down to "akatsuki robe". */
+function omNormalize(raw) {
+  let t = (raw || "").replace(/[\r\n]+/g, " ").replace(/,/g, " ").replace(/[.!?]+$/, "").replace(/\s{2,}/g, " ").trim().slice(0, 90);
+  t = t.replace(/^(?:please\s+)?(?:can you\s+)?(?:make|create|give(?: me)?|generate|design|build|do)\s+(?:me\s+)?(?:an?\s+)?(?:outfit|look|costume|fit|prompt)?\s*/i, "");
+  t = t.replace(/^(?:for\s+)?(?:an?\s+|the\s+)?(?:female|woman|women|lady|her|she|girl)\b\s*/i, "");
+  t = t.replace(/^(?:who is\s+|that is\s+)?(?:wearing|in|with|that wears|who wears|dressed in|dressed as|dressed like|as|like)\s+/i, "");
+  t = t.replace(/^(?:an?|the)\s+/i, "").replace(/^(?:women'?s|womens|ladies'?|female)\s+/i, "");
+  return normalizeIdea(t).trim();
+}
+function omColorIn(text) {
+  const names = uniq([...COLORS, ...IMG_COLORS.map(c => c[0]), "blue", "green", "pink", "purple", "orange", "yellow", "brown", "grey", "violet", "maroon", "rose gold", "rust"])
+    .sort((a, b) => b.length - a.length);
+  return names.find(c => new RegExp("\\b" + escRe(c) + "\\b", "i").test(text)) || "";
+}
+
+/* Builds the outfit text for one step. Returns { text, level, label, how }. */
+function makeOutfit(raw, step, photoColors) {
+  const t = omNormalize(raw);
+  const colors = (photoColors || []).filter(Boolean);
+  step = Math.max(0, Math.min(3, step | 0));
+  let key = "";
+  let entry = t ? STYLE_BOOK.find(e => e.k.split("|").some(k => hasKw(t, k) && (key = k))) : null;
+  let how;
+  const extra = t.toLowerCase().replace(omColorIn(t).toLowerCase(), "").replace(/\s+/g, " ").trim(); // her words minus a color
+  if (entry && key.match(OM_NOUN) && extra !== key && extra !== key + "s" && extra.includes(" ")) {
+    // The book knows the garment ("trench coat") but she asked for her own version ("black leather trench coat"): keep her words.
+    entry = { ...entry, kind: omKind(t) || entry.kind, main: omArt(t), sexyMain: "", bare: "", nude: "" };
+    how = `📖 Your “${t}”, styled as ${entry.label}`;
+  } else if (entry) {
+    how = `📖 Matched “${entry.label}”`;
+    const userColor = omColorIn(t);
+    if (userColor && entry.c && userColor !== entry.c) {
+      const swap = s => s && s.replace(new RegExp("\\b" + escRe(entry.c) + "\\b"), userColor);
+      entry = { ...entry, main: swap(entry.main), sexyMain: swap(entry.sexyMain), bare: swap(entry.bare), nude: swap(entry.nude) };
+    }
+  } else if (t && omKind(t)) {
+    // A garment the book doesn't know: use the words as written, with the photo's colors if they name none.
+    let main = t;
+    if (colors.length && !omColorIn(t)) main = `${colors[0]} ${t}${colors[1] && !/ with /.test(t) ? ` with ${colors[1]} details` : ""}`;
+    entry = withColors(colors, () => ({ label: t, kind: omKind(t), main: omArt(main),
+      with: [piece("shoes", "sfw"), piece("acc", "sfw")], sexy: [piece("legs", "spicy"), piece("shoes", "spicy"), piece("acc", "spicy")] }));
+    how = `✍️ Used your words: “${t}”`;
+  } else {
+    // A style word ("vaporwave") or just a photo: build it from random pieces, in the photo's colors when there's one.
+    const color = t && IMG_COLORS.some(c => c[0] === t.toLowerCase()) ? t.toLowerCase() : "";
+    const tint = color ? [color] : colors;
+    const styled = p => (!t || color || !p) ? p : /^(an?|the)\s/i.test(p) ? fixArticles(`a ${t}-style ${p.replace(/^(an?|the)\s+/i, "")}`) : `${t}-style ${p}`;
+    const gen = (kind, lv) => withColors(tint, () => styled(piece(kind, lv, OM_COVERED)));
+    entry = { label: t || "photo", kind: "top", main: gen("top", "sfw"), sexyMain: gen("top", "spicy"),
+      with: [gen("bottom", "sfw"), withColors(tint, () => piece("shoes", "sfw"))], sexy: [gen("panties", "spicy"), withColors(tint, () => piece("legs", "spicy"))] };
+    how = t ? (color ? `🎨 An outfit in ${color}` : `🎨 “${t}” style, made from random pieces`) : "📷 Made in your photo's colors";
+  }
+  const text = fixArticles(tidy(withColors(colors, () => omText(entry, step))));
+  return { text, level: LV[step], label: entry.label, how };
+}
+/* Runs fn with clothing colors drawn from the list (a photo's colors), when there is one. */
+function withColors(list, fn) {
+  if (!list || !list.length || state.locks.outfitColor) return fn();
+  const prev = colorStory;
+  colorStory = () => rand(list);
+  try { return fn(); } finally { colorStory = prev; }
+}
+function omText(e, step) {
+  const pool = step === 0 ? e.with : (e.sexy.length ? e.sexy : e.with);
+  const by = slot => pool.filter(x => omSlot(x) === slot);
+  const keep = (list, n) => sample(list, n).sort((a, b) => list.indexOf(a) - list.indexOf(b));
+  const lv = step === 0 ? "sfw" : "spicy";
+  const genTop = () => piece("top", lv, OM_COVERED), genBottom = () => step === 0 ? piece("bottom", "sfw") : piece("panties", "spicy");
+  const kind = e.kind;
+  const m = e.main, noun = (m.match(OM_NOUN) || [""]).pop().toLowerCase();
+  // Legwear, shoes and accessories: a few of them, in the book's order, none that repeats something the main piece names.
+  const mainText = [m, e.sexyMain, e.bare, e.nude].filter(Boolean).join(" ");
+  const lastWord = x => omHead(x).split(" ").pop();
+  let restPool = pool.filter(x => ["legs", "shoes", "acc"].includes(omSlot(x)) && !new RegExp("\\b" + escRe(lastWord(x)) + "\\b").test(mainText));
+  if (step === 3) restPool = restPool.filter(x => !COVERS_CROTCH.test(x) && !/loincloth|tabard|apron|sarong|skirt/.test(x));
+  let rest = keep(restPool, Math.min(restPool.length, step === 0 ? 3 : 4));
+  const sep = / with | over /.test(m) ? ", " : " ";
+  const tail = list => list.length ? ", with " + joinAnd(list) : "";
+  const BARE = rand(BARE_BOTH);
+
+  if (step === 0) {
+    // A kimono or robe is worn on its own; a coat or cloak goes over a top and bottom.
+    const alone = e.alone || (!by("top").length && !by("bottom").length && !by("full").length && /kimono|yukata|robe/.test(m));
+    if (kind === "outer" && alone) return `wearing ${joinAnd([m, ...rest])}`;
+    if (kind === "outer") {
+      const full = by("full")[0];
+      const under = full ? [full] : [by("top")[0] || genTop(), by("bottom")[0] || genBottom()];
+      return `wearing ${m} over ${joinAnd(under)}${tail(rest)}`;
+    }
+    const need = kind === "top" ? [by("bottom")[0] || by("full")[0] || genBottom()] : kind === "bottom" ? [by("top")[0] || genTop()] : [];
+    return `wearing ${joinAnd([m, ...need, ...rest])}`;
+  }
+  if (step === 1) {
+    if (kind === "outer") {
+      const opts = [...by("full"), ...by("set")];
+      const under = opts.length ? [rand(opts)] : [by("top")[0] || genTop(), by("bottom")[0] || genBottom()];
+      const sm = e.sexyMain || m.replace(/\b(long|floor-length|ankle-length)\b/, "short");
+      return `wearing ${sm}${/\bopen\b/.test(sm) ? " over" : " worn open over"} ${joinAnd(under)}${tail(rest)}`;
+    }
+    const sm = e.sexyMain || omSexier(m, kind, noun, sep);
+    const need = kind === "top" ? [by("bottom")[0] || genBottom()] : kind === "bottom" ? [by("top")[0] || genTop()] : [];
+    return `wearing ${joinAnd([sm, ...need, ...rest])}`;
+  }
+  const bottomPiece = () => by("bottom")[0] || piece("panties", "spicy");
+  if (step === 2) {
+    if (e.bare) return `wearing ${joinAnd([e.bare, ...(kind === "top" ? [bottomPiece()] : [])])}${tail(rest)}`;
+    if (kind === "outer") return `wearing ${m} hanging open over her bare breasts and ${bottomPiece()}${tail(rest)}`;
+    if (kind === "dress") return `topless, with ${m} pulled down to her waist${rest.length ? ", wearing " + joinAnd(rest) : ""}`;
+    if (kind === "bottom") return `topless, wearing only ${joinAnd([m, ...rest])}`;
+    if (kind === "suit") return `wearing ${omBareSuit(m, noun)}${tail(rest)}`;
+    return `wearing ${joinAnd([omBareTop(m, noun), bottomPiece(), ...rest])}`;
+  }
+  // Max
+  if (e.nude) return `wearing ${e.nude}${tail(rest)}, ${BARE}`;
+  if (kind === "outer") return `wearing nothing but ${joinAnd([m + " hanging wide open", ...rest])}, ${BARE}`;
+  if (kind === "dress") return `wearing ${joinAnd([m + " pulled down off her breasts and hiked up around her waist", ...rest])}, ${BARE}`;
+  if (kind === "bottom") return `wearing ${joinAnd([m + " pulled down to her knees", ...rest])}, ${BARE}`;
+  if (kind === "suit") return `wearing ${joinAnd([/armou?r/.test(noun) ? "nothing but the gauntlets and greaves of " + m.replace(/^(an?|the) /, "her ") : m + " peeled all the way down to her ankles", ...rest])}, ${BARE}`;
+  const b = Math.random() < 0.5 ? [by("bottom")[0] ? by("bottom")[0] + (/panties|thong|briefs|g-string/.test(by("bottom")[0]) ? " pulled aside" : " pulled down to her knees") : ""] : [];
+  return `wearing ${joinAnd([omBareTop(m, noun), ...b, ...rest])}, ${BARE}`;
+}
+/* "Sexy" versions of a main piece the book has no wording for. */
+function omSexier(m, kind, noun, sep) {
+  if (kind === "dress") return m.replace(/\b(long|floor-length|ankle-length|maxi|midi)\b\s*/, "") + sep +
+    rand(["cut daringly short with a plunging neckline", "with a thigh-high slit and a plunging neckline", "made skin-tight with an open back", "cut into a micro-mini"]);
+  if (kind === "bottom") return m + sep + (/skirt|sarong|hakama/.test(noun) ? "shortened to a micro skirt" : /shorts/.test(noun) ? "cut extra short" : /leggings/.test(noun) ? "worn low on her hips" : "cut into tiny hot pants");
+  if (kind === "suit") {
+    if (/armou?r/.test(noun)) return m + sep + "redesigned as a skimpy armored bikini";
+    if (/jumpsuit|catsuit|bodysuit|tracksuit|leotard|space ?suit|flight suit/.test(m)) return m + sep + rand(["unzipped down to her navel", "cut high on the hips with a plunging neckline"]);
+    return `a skimpy, low-cut version of ${m.replace(/^(an?|the) /i, "")}`;
+  }
+  if (/corset|bustier|\bbra\b/.test(noun)) return m + sep + "laced tight and low-cut";
+  if (/shirt|blouse/.test(noun)) return m + sep + "unbuttoned low and knotted under her bust";
+  return m + sep + rand(["cropped high above her navel", "cut into a tiny crop top"]);
+}
+function omBareTop(m, noun) {
+  if (/corset|bustier|\bbra\b/.test(noun)) return `${m} pulled down under her bare breasts`;
+  if (/shirt|blouse|tunic|vest|jacket|cardigan/.test(noun)) return `${m} hanging open over her bare breasts`;
+  return `${m} pushed up over her bare breasts`;
+}
+function omBareSuit(m, noun) {
+  if (/armou?r/.test(noun)) return `${m} with the breastplate taken off, her bare breasts exposed`;
+  if (/jumpsuit|catsuit|bodysuit|tracksuit|leotard|space ?suit|flight suit/.test(m)) return `${m} unzipped and peeled down to her waist, her bare breasts exposed`;
+  return `${m} unbuttoned and pulled open over her bare breasts`;
+}
+
+/* ----- Colors from a photo (read on the device, never uploaded) ----- */
+const IMG_COLORS = [["black", [22, 22, 24]], ["charcoal gray", [62, 64, 68]], ["gray", [128, 128, 130]], ["silver", [192, 192, 196]],
+  ["white", [246, 246, 246]], ["ivory", [240, 234, 214]], ["cream", [236, 224, 196]], ["beige", [212, 194, 160]], ["camel", [193, 154, 107]],
+  ["tan", [176, 138, 98]], ["brown", [110, 70, 40]], ["chocolate brown", [66, 40, 26]], ["burgundy", [110, 20, 40]], ["wine-red", [128, 34, 56]],
+  ["red", [204, 30, 40]], ["crimson", [168, 14, 42]], ["coral", [250, 122, 100]], ["orange", [240, 132, 40]], ["burnt orange", [198, 88, 30]],
+  ["mustard yellow", [208, 168, 40]], ["yellow", [246, 216, 60]], ["gold", [212, 175, 55]], ["olive", [108, 108, 50]], ["sage green", [150, 170, 130]],
+  ["mint green", [162, 226, 192]], ["emerald green", [20, 140, 80]], ["forest green", [34, 80, 46]], ["teal", [0, 128, 128]],
+  ["turquoise", [60, 200, 200]], ["sky blue", [132, 192, 236]], ["powder blue", [176, 206, 230]], ["royal blue", [40, 70, 200]],
+  ["navy", [24, 30, 72]], ["lavender", [190, 170, 226]], ["purple", [110, 50, 150]], ["plum", [96, 40, 80]], ["blush pink", [240, 192, 196]],
+  ["pink", [246, 150, 182]], ["hot pink", [240, 60, 150]], ["magenta", [200, 30, 140]]];
+function toLab([r, g, b]) {
+  const lin = v => { v /= 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; };
+  const [R, G, B] = [lin(r), lin(g), lin(b)];
+  const f = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
+  const X = f((R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047), Y = f(R * 0.2126 + G * 0.7152 + B * 0.0722), Z = f((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883);
+  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+}
+const IMG_LAB = IMG_COLORS.map(([n, rgb]) => [n, toLab(rgb)]);
+const labDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const nearestColor = lab => IMG_LAB.reduce((best, c) => labDist(lab, c[1]) < labDist(lab, best[1]) ? c : best)[0];
+/* The main colors of the clothing in an image: skips the background (what the edges look like) and favors the middle. */
+function colorsFromPixels(data, w, h) {
+  const px = (x, y) => { const i = (y * w + x) * 4; return data[i + 3] < 128 ? null : [data[i], data[i + 1], data[i + 2]]; };
+  const border = [];
+  const ring = Math.max(1, Math.round(Math.min(w, h) * 0.06));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
+    if (x < ring || y < ring || x >= w - ring || y >= h - ring) { const p = px(x, y); if (p) border.push(toLab(p)); }
+  const bgName = border.length ? (() => { const c = {}; border.forEach(l => { const n = nearestColor(l); c[n] = (c[n] || 0) + 1; });
+    const [n, k] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return k / border.length > 0.6 ? n : ""; })() : "";
+  const tally = (skipBg) => {
+    const c = {}; let total = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const p = px(x, y); if (!p) continue;
+      const n = nearestColor(toLab(p));
+      if (skipBg && n === bgName) continue;
+      const dx = (x - w / 2) / w, dy = (y - h / 2) / h;
+      const wt = 1 + (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3 ? 1 : 0);
+      c[n] = (c[n] || 0) + wt; total += wt;
+    }
+    return { c, total };
+  };
+  let { c, total } = tally(!!bgName);
+  if (total < w * h * 0.05) ({ c, total } = tally(false));
+  // The main color, plus accent colors that cover at least 4% (red clouds on a black robe).
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).filter(([, v], i) => v / total >= (i === 0 ? 0.08 : 0.04)).slice(0, 3).map(([n]) => n);
+}
+function readPhotoColors(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = 96 / Math.max(img.naturalWidth, img.naturalHeight);
+      const w = Math.max(1, Math.round(img.naturalWidth * Math.min(1, s))), h = Math.max(1, Math.round(img.naturalHeight * Math.min(1, s)));
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, w, h);
+      resolve({ colors: colorsFromPixels(ctx.getImageData(0, 0, w, h).data, w, h), url });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+    img.src = url;
+  });
+}
+
+/* ----- Outfit maker UI ----- */
+const om = { step: 0, colors: [], last: null, raw: "" };
+function omCheck(raw) {
+  const t = omNormalize(raw);
+  if (!t) return "";
+  return checkIdea(t, "all") || (YOUNG_OUTFIT.test(t) || YOUNG_OUTFIT.test(raw) ? "Clothing that reads young isn't supported. Every outfit is for an adult woman." : "");
+}
+function omRender() {
+  const r = om.last;
+  $("#omOut").hidden = !r;
+  if (!r) return;
+  $("#omTag").className = "tag lv-" + r.level;
+  $("#omTag").textContent = `${OM_LEVELS[om.step]} · ${r.level.toUpperCase()}`;
+  $("#omHow").textContent = r.how;
+  $("#omResult").value = r.text;
+  autosize($("#omResult"));
+  $("#omSexy").textContent = om.step >= 3 ? "🔥 Maxed out" : "🔥 Sexyize";
+  $("#omSexy").disabled = om.step >= 3;
+}
+function omSegs() { document.querySelectorAll("#omLevel button").forEach(b => b.classList.toggle("on", Number(b.dataset.v) === om.step)); }
+function omMake(keepInput) {
+  if (!adultOk) { showGate(); return; }
+  const raw = keepInput ? om.raw : $("#omText").value.trim();
+  const m = $("#omMsg");
+  const err = omCheck(raw);
+  if (err) { m.hidden = false; m.className = "msg err"; m.textContent = err; om.last = null; omRender(); return; }
+  if (!omNormalize(raw) && !om.colors.length) { m.hidden = false; m.className = "msg warn"; m.textContent = "Type a clothing item or style, or pick a photo first."; return; }
+  m.hidden = true;
+  om.raw = raw;
+  om.last = makeOutfit(raw, om.step, om.colors);
+  omSegs(); omRender();
+}
+function omRenderColors() {
+  const box = $("#omColors");
+  box.innerHTML = "";
+  if (!om.colors.length) return;
+  box.appendChild(el("span", { className: "hint", textContent: "Colors from your photo:" }));
+  om.colors.forEach(c => {
+    const rgb = (IMG_COLORS.find(x => x[0] === c) || [, [128, 128, 128]])[1];
+    const chip = el("button", { className: "chip", type: "button", title: "Remove this color" },
+      el("span", { className: "sw", style: `background:rgb(${rgb.join(",")})` }), `${c} ✕`);
+    chip.onclick = () => { om.colors = om.colors.filter(x => x !== c); omRenderColors(); };
+    box.appendChild(chip);
+  });
+}
+function omUseBanner() {
+  const c = state.customOutfit;
+  $("#omActive").hidden = !c;
+  if (c) $("#omActiveText").textContent = `👗 Your outfit is in use (${OM_LEVELS[LV.indexOf(c.level)]}): ${c.label}`;
+}
+function initOutfitMaker() {
+  const chips = $("#omChips");
+  for (const ex of ["akatsuki robe", "red qipao", "cowgirl", "pirate", "jedi robes", "maid", "biker", "goth", "kimono", "black leather trench coat"]) {
+    const c = el("button", { className: "chip", textContent: ex, type: "button" });
+    c.onclick = () => { $("#omText").value = ex; om.step = 0; omMake(); };
+    chips.appendChild(c);
+  }
+  $("#omMake").onclick = () => omMake();
+  $("#omText").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); omMake(); } });
+  $("#omSexy").onclick = () => {
+    if (om.last && om.step < 3) { om.step++; omMake(true); } else if (!om.last) { om.step = 1; omMake(); }
+  };
+  document.querySelectorAll("#omLevel button").forEach(b => b.onclick = () => { om.step = Number(b.dataset.v); omSegs(); if (om.last) omMake(true); });
+  $("#omReroll").onclick = () => omMake(true);
+  $("#omCopy").onclick = () => om.last && copyAndToast(om.last.text, "outfit");
+  $("#omUse").onclick = () => {
+    if (!om.last) return;
+    state.customOutfit = { text: om.last.text, level: om.last.level, label: om.last.label };
+    omUseBanner(); run(true);
+  };
+  $("#omClear").onclick = () => { state.customOutfit = null; omUseBanner(); toast("Back to random clothing"); };
+  $("#omFile").onchange = async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const { colors, url } = await readPhotoColors(f);
+      om.colors = colors;
+      const th = $("#omThumb"); if (th.dataset.url) URL.revokeObjectURL(th.dataset.url);
+      th.src = url; th.dataset.url = url; th.hidden = false;
+      omRenderColors();
+      if (!colors.length) toast("Couldn't find clear colors in that photo");
+    } catch (err) { toast("That file couldn't be read as an image"); }
+    e.target.value = "";
+  };
+  omSegs(); omUseBanner();
+}
+
 // Exposed for testing in the browser console.
 window.NF = { generateOne, checkIdea, normalizeIdea, get state() { return state; }, THEMES, PLAIN, STYLES, FORMATS, POSES, POSE_TYPES,
-  WARDROBE, buildClothing, buildClothingMixed, genPiece, piece, makeParts, buildHair, buildExpression, buildPose, exposure, LENSES, SCHOOL_LOOK };
+  WARDROBE, buildClothing, buildClothingMixed, genPiece, piece, makeParts, makeOutfit, omNormalize, omCheck, omSlot, colorsFromPixels, STYLE_BOOK, buildHair, buildExpression, buildPose, exposure, LENSES, SCHOOL_LOOK };
 init();
 </script>
 </body>

@@ -14,6 +14,19 @@ It's a single file, `index.html`. Open it in any browser (phone or computer). Th
 2. Or press **🎲 Random woman** for a completely random prompt.
 3. Tap **Copy**, paste into Tensor.Art's prompt and negative prompt boxes, and generate.
 
+## Outfit maker
+
+Type a clothing item or style, or pick a photo, and it writes an outfit prompt. Then make it sexier one step at a time.
+
+- **Type it**: "akatsuki robe", "red qipao", "cowgirl", "black leather trench coat", or a whole sentence like "make an outfit for a woman wearing an akatsuki robe".
+  - About 70 items and styles are built in, with matching pieces for each: anime and movie looks, fantasy costumes, traditional dress, uniforms and fashion styles. A color you type recolors it ("pink akatsuki robe").
+  - Anything else is used as you wrote it, with matching pieces added. A style word ("vaporwave") gets an outfit made from random pieces in that style.
+- **Photo**: reads the main colors of the clothing (it skips the background) and uses them for the outfit. It can't tell what the clothes are, so add a word like "robe" or "dress" for the shape. The photo stays on your device. Tap a color to remove it.
+- **🔥 Sexyize** steps it up: **As is** (SFW) → **Sexy** (worn open over lingerie, cut short, cropped) → **Sexier** (topless: pushed up, pulled down, hanging open) → **Max** (fully exposed). You can also tap a step directly.
+- **✨ Full prompt with this outfit** builds a whole prompt around it. Her look, pose, scene and the rest stay random. **Random woman** keeps using it until you tap **✕ Stop using**. The outfit isn't saved between visits.
+
+Clothing that reads young (school or sailor uniforms, pleated or plaid mini skirts and the like) is refused here too.
+
 ## Options
 
 | Option | What it does |
